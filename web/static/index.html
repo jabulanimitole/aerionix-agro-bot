@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aerionix Agro-Bot | Autonomous Crop Scouting & CAIMEx AI</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --green: #22c55e; --red: #ef4444; --amber: #f59e0b; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+    .container { max-width: 1150px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .brand h1 { font-size: 1.45rem; color: var(--green); }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .badge { background: #064e3b; color: #6ee7b7; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid #059669; margin-left: 6px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 18px; }
+    input[type="text"] { flex: 1; min-width: 200px; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; }
+    button { cursor: pointer; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; }
+    .btn-primary { background: var(--green); color: #052e16; }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-lang { background: #0284c7; color: white; }
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { font-size: 1.02rem; margin-bottom: 10px; color: var(--blue); display: flex; justify-content: space-between; }
+    canvas { width: 100%; height: 250px; background: #0b1324; border-radius: 8px; border: 1px solid var(--border); display: block; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; }
+    .kpi .lbl { font-size: 0.75rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    .pill { padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; }
+    .ripe { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .unripe { background: rgba(34,197,94,0.2); color: #86efac; }
+    .uncertain { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .ai-box { background: var(--bg); border-left: 4px solid var(--green); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+    .safety-box { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); color: #fde68a; padding: 10px; border-radius: 8px; font-size: 0.84rem; margin-top: 10px; }
+    ul.actions { margin-left: 18px; margin-top: 6px; font-size: 0.9rem; }
+    pre { background: #090d16; padding: 10px; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; color: #cbd5e1; max-height: 130px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Aerionix Agro-Bot | Autonomous Field Scout</h1>
+        <p>Built by <strong>Aerionix Robotics Pvt Ltd</strong> (Zimbabwe) &bull; ROS 2 Jazzy + CAIMEx Open-Weight AI</p>
+      </div>
+      <div><span class="badge" id="rosBadge">ROS 2 Jazzy Ready</span><span class="badge" id="modelBadge">CAIMEx: caimex/auto</span></div>
+    </header>
+    <div class="controls">
+      <button class="btn-secondary" onclick="runScout('replay')">Run Replay Baseline</button>
+      <button class="btn-primary" onclick="runScout('live')">Run Live Robot Scout</button>
+      <input type="text" id="questionInput" placeholder="Ask AI Agronomist (e.g. Which row to harvest first for Mbare Musika?)" />
+      <button class="btn-lang" onclick="toggleLang()" id="langBtn">Viewing: English (Switch to Shona)</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="val" style="color:var(--red)" id="kpiRipe">--</div><div class="lbl">Ripe Tomatoes</div></div>
+      <div class="kpi"><div class="val" style="color:var(--green)" id="kpiUnripe">--</div><div class="lbl">Unripe Tomatoes</div></div>
+      <div class="kpi"><div class="val" style="color:var(--blue)" id="kpiKg">--</div><div class="lbl">Est. Yield (kg)</div></div>
+      <div class="kpi"><div class="val" style="color:var(--amber)" id="kpiCrates">--</div><div class="lbl">20kg Crates</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2><span>2D Field & Vision Simulation</span><span style="font-size:0.8rem;color:var(--muted)" id="simStatus">Idle</span></h2>
+        <canvas id="fieldCanvas" width="560" height="250"></canvas>
+        <table>
+          <thead><tr><th>Row</th><th>Ripe</th><th>Unripe</th><th>Uncertain</th><th>Yield (kg)</th><th>Confidence</th></tr></thead>
+          <tbody id="rowsTable"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2><span>CAIMEx AI Agronomist Report</span><span class="pill uncertain" id="urgencyBadge">--</span></h2>
+        <div class="ai-box"><strong id="priorityTitle">Priority Row: --</strong><p id="aiSummary" style="margin-top:6px;">Loading scouting telemetry...</p></div>
+        <strong style="font-size:0.9rem;">Recommended Field Actions:</strong>
+        <ul class="actions" id="aiActions"></ul>
+        <div class="safety-box" id="safetyNote">Safety check pending...</div>
+        <h2 style="margin-top:14px;"><span>Robot JSON Contract (Live)</span></h2>
+        <pre id="jsonContract">{}</pre>
+      </div>
+    </div>
+  </div>
+  <script>
+    let currentData = null, lang = "en", animFrame = null;
+    function toggleLang() {
+      lang = (lang === "en") ? "sn" : "en";
+      document.getElementById("langBtn").textContent = lang === "en" ? "Viewing: English (Switch to Shona)" : "Viewing: ChiShona (Switch to English)";
+      if (currentData) renderUI(currentData);
+    }
+    function drawField(rowsData, activeRowIdx, scanX) {
+      const c = document.getElementById("fieldCanvas"), ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (let i = 0; i < 4; i++) {
+        const y = 18 + i * 54;
+        ctx.fillStyle = "#172033"; ctx.fillRect(30, y, 500, 34);
+        ctx.strokeStyle = "#334155"; ctx.strokeRect(30, y, 500, 34);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif"; ctx.fillText("R" + (i + 1), 8, y + 21);
+        const r = rowsData && rowsData[i] ? rowsData[i] : { ripe: 12, unripe: 15, uncertain: 2 };
+        const dots = [...Array(Math.min(r.ripe, 18)).fill("#ef4444"), ...Array(Math.min(r.unripe, 18)).fill("#22c55e"), ...Array(Math.min(r.uncertain, 6)).fill("#f59e0b")];
+        dots.forEach((color, idx) => {
+          const dx = 45 + (idx * 24) % 470, dy = y + 9 + (idx % 2) * 15;
+          if (activeRowIdx === -1 || i < activeRowIdx || (i === activeRowIdx && dx <= scanX)) {
+            ctx.beginPath(); ctx.arc(dx, dy, 4.5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+          }
+        });
+      }
+      if (activeRowIdx >= 0 && activeRowIdx < 4) {
+        const ry = 18 + activeRowIdx * 54 + 5;
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(scanX - 14, ry, 28, 24);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.2)";
+        ctx.beginPath(); ctx.moveTo(scanX + 14, ry + 12); ctx.lineTo(scanX + 44, ry - 6); ctx.lineTo(scanX + 44, ry + 30); ctx.closePath(); ctx.fill();
+      }
+    }
+    function animateScan(rowsData, onComplete) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      let row = 0, x = 40;
+      document.getElementById("simStatus").textContent = "Scanning rows 1-4...";
+      function step() {
+        x += 18;
+        if (x > 520) { x = 40; row++; }
+        if (row < 4) { drawField(rowsData, row, x); animFrame = requestAnimationFrame(step); }
+        else { drawField(rowsData, -1, 520); document.getElementById("simStatus").textContent = "Scan Complete"; onComplete(); }
+      }
+      step();
+    }
+    function renderUI(data) {
+      const t = data.telemetry, ai = data.ai, adv = ai.advice;
+      document.getElementById("rosBadge").textContent = t.ros2_jazzy_ready ? "ROS 2 Jazzy: Connected" : "ROS 2 Node: Active";
+      document.getElementById("modelBadge").textContent = "CAIMEx: " + (ai.served_model || "caimex/auto");
+      document.getElementById("kpiRipe").textContent = t.summary.total_ripe;
+      document.getElementById("kpiUnripe").textContent = t.summary.total_unripe;
+      document.getElementById("kpiKg").textContent = t.summary.estimated_harvest_kg + " kg";
+      document.getElementById("kpiCrates").textContent = adv.estimated_crates_20kg;
+      document.getElementById("rowsTable").innerHTML = t.rows.map(r =>
+        `<tr><td><strong>Row ${r.row}</strong></td><td><span class="pill ripe">${r.ripe}</span></td><td><span class="pill unripe">${r.unripe}</span></td><td><span class="pill uncertain">${r.uncertain}</span></td><td>${r.harvestable_kg} kg</td><td>${r.vision_confidence_pct}%</td></tr>`
+      ).join("");
+      document.getElementById("urgencyBadge").textContent = adv.harvest_urgency;
+      document.getElementById("priorityTitle").textContent = (lang === "en" ? "Priority Harvest: Row " : "Mutsara Wekutanga Kucheka: ") + adv.priority_row;
+      document.getElementById("aiSummary").textContent = lang === "en" ? adv.summary_en : adv.summary_sn;
+      const actions = lang === "en" ? adv.action_items_en : adv.action_items_sn;
+      document.getElementById("aiActions").innerHTML = (actions || []).map(a => `<li>${a}</li>`).join("");
+      document.getElementById("safetyNote").textContent = "Safety & Verification: " + adv.safety_note;
+      document.getElementById("jsonContract").textContent = JSON.stringify({ command_sent: data.command, robot_telemetry_summary: t.summary }, null, 2);
+    }
+    async function runScout(mode) {
+      document.getElementById("aiSummary").textContent = "Aerionix Agro-Bot scouting & querying CAIMEx AI...";
+      const question = document.getElementById("questionInput").value;
+      const res = await fetch("/api/scout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: mode, rows: Array.of(1, 2, 3, 4), question: question })
+      });
+      const data = await res.json();
+      currentData = data;
+      animateScan(data.telemetry.rows, () => renderUI(data));
+    }
+    window.onload = () => runScout("replay");
+  </script>
+</body>
+</html>
