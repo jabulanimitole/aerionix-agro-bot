@@ -7,37 +7,40 @@
   <style>
     :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --green: #22c55e; --red: #ef4444; --amber: #f59e0b; --blue: #38bdf8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
-    .container { max-width: 1150px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
-    .brand h1 { font-size: 1.45rem; color: var(--green); }
-    .brand p { font-size: 0.85rem; color: var(--muted); }
-    .badge { background: #064e3b; color: #6ee7b7; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid #059669; margin-left: 6px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 18px; }
-    input[type="text"] { flex: 1; min-width: 200px; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; }
-    button { cursor: pointer; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; }
+    body { background: var(--bg); color: var(--text); padding: 18px; line-height: 1.45; }
+    .container { max-width: 1220px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .brand h1 { font-size: 1.4rem; color: var(--green); }
+    .brand p { font-size: 0.84rem; color: var(--muted); }
+    .badge { background: #064e3b; color: #6ee7b7; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; border: 1px solid #059669; margin-left: 6px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; }
+    input[type="text"] { flex: 1; min-width: 200px; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; }
+    button { cursor: pointer; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 0.86rem; }
     .btn-primary { background: var(--green); color: #052e16; }
     .btn-secondary { background: #334155; color: var(--text); }
     .btn-lang { background: #0284c7; color: white; }
-    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .card h2 { font-size: 1.02rem; margin-bottom: 10px; color: var(--blue); display: flex; justify-content: space-between; }
-    canvas { width: 100%; height: 250px; background: #0b1324; border-radius: 8px; border: 1px solid var(--border); display: block; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card h2 { font-size: 0.98rem; margin-bottom: 10px; color: var(--blue); display: flex; justify-content: space-between; align-items: center; }
+    .sim-split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+    @media (max-width: 650px) { .sim-split { grid-template-columns: 1fr; } }
+    canvas { width: 100%; height: 260px; background: #09111e; border-radius: 8px; border: 1px solid var(--border); display: block; }
+    .hud-bar { display: flex; justify-content: space-between; font-size: 0.78rem; color: #cbd5e1; background: #0b1324; padding: 7px 10px; border-radius: 6px; margin-top: 8px; border: 1px solid var(--border); font-family: monospace; }
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-    .kpi { background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
-    .kpi .val { font-size: 1.35rem; font-weight: 700; }
-    .kpi .lbl { font-size: 0.75rem; color: var(--muted); }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
-    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
-    .pill { padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; }
+    .kpi { background: var(--bg); padding: 10px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
+    .kpi .val { font-size: 1.3rem; font-weight: 700; }
+    .kpi .lbl { font-size: 0.74rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.84rem; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    .pill { padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
     .ripe { background: rgba(239,68,68,0.2); color: #fca5a5; }
     .unripe { background: rgba(34,197,94,0.2); color: #86efac; }
     .uncertain { background: rgba(245,158,11,0.2); color: #fcd34d; }
-    .ai-box { background: var(--bg); border-left: 4px solid var(--green); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
-    .safety-box { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); color: #fde68a; padding: 10px; border-radius: 8px; font-size: 0.84rem; margin-top: 10px; }
-    ul.actions { margin-left: 18px; margin-top: 6px; font-size: 0.9rem; }
-    pre { background: #090d16; padding: 10px; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; color: #cbd5e1; max-height: 130px; }
+    .ai-box { background: var(--bg); border-left: 4px solid var(--green); padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9rem; }
+    .safety-box { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); color: #fde68a; padding: 9px; border-radius: 8px; font-size: 0.82rem; margin-top: 10px; }
+    ul.actions { margin-left: 18px; margin-top: 6px; font-size: 0.88rem; }
+    pre { background: #090d16; padding: 9px; border-radius: 8px; font-size: 0.72rem; overflow-x: auto; color: #cbd5e1; max-height: 115px; }
   </style>
 </head>
 <body>
@@ -56,27 +59,31 @@
       <button class="btn-lang" onclick="toggleLang()" id="langBtn">Viewing: English (Switch to Shona)</button>
     </div>
     <div class="kpis">
-      <div class="kpi"><div class="val" style="color:var(--red)" id="kpiRipe">--</div><div class="lbl">Ripe Tomatoes</div></div>
-      <div class="kpi"><div class="val" style="color:var(--green)" id="kpiUnripe">--</div><div class="lbl">Unripe Tomatoes</div></div>
-      <div class="kpi"><div class="val" style="color:var(--blue)" id="kpiKg">--</div><div class="lbl">Est. Yield (kg)</div></div>
-      <div class="kpi"><div class="val" style="color:var(--amber)" id="kpiCrates">--</div><div class="lbl">20kg Crates</div></div>
+      <div class="kpi"><div class="val" style="color:var(--red)" id="kpiRipe">0</div><div class="lbl">Ripe Tomatoes</div></div>
+      <div class="kpi"><div class="val" style="color:var(--green)" id="kpiUnripe">0</div><div class="lbl">Unripe Tomatoes</div></div>
+      <div class="kpi"><div class="val" style="color:var(--blue)" id="kpiKg">0.0 kg</div><div class="lbl">Est. Yield (kg)</div></div>
+      <div class="kpi"><div class="val" style="color:var(--amber)" id="kpiCrates">0.00</div><div class="lbl">20kg Crates</div></div>
     </div>
     <div class="grid">
       <div class="card">
-        <h2><span>2D Field & Vision Simulation</span><span style="font-size:0.8rem;color:var(--muted)" id="simStatus">Idle</span></h2>
-        <canvas id="fieldCanvas" width="560" height="250"></canvas>
+        <h2><span>Live Field & Onboard RGB/HSV Vision</span><span style="font-size:0.78rem;color:var(--green)" id="simStatus">Ready</span></h2>
+        <div class="sim-split">
+          <canvas id="fieldCanvas" width="360" height="260"></canvas>
+          <canvas id="camCanvas" width="240" height="260"></canvas>
+        </div>
+        <div class="hud-bar"><span id="hudPos">ROW: -- | X: 0.0m</span><span id="hudVel">VEL: 0.00 m/s</span><span id="hudDet">DETECTIONS: 0</span></div>
         <table>
-          <thead><tr><th>Row</th><th>Ripe</th><th>Unripe</th><th>Uncertain</th><th>Yield (kg)</th><th>Confidence</th></tr></thead>
+          <thead><tr><th>Row</th><th>Ripe</th><th>Unripe</th><th>Uncertain</th><th>Yield (kg)</th><th>Conf.</th></tr></thead>
           <tbody id="rowsTable"></tbody>
         </table>
       </div>
       <div class="card">
         <h2><span>CAIMEx AI Agronomist Report</span><span class="pill uncertain" id="urgencyBadge">--</span></h2>
-        <div class="ai-box"><strong id="priorityTitle">Priority Row: --</strong><p id="aiSummary" style="margin-top:6px;">Loading scouting telemetry...</p></div>
-        <strong style="font-size:0.9rem;">Recommended Field Actions:</strong>
+        <div class="ai-box"><strong id="priorityTitle">Priority Row: --</strong><p id="aiSummary" style="margin-top:6px;">Press Run Live Robot Scout to start...</p></div>
+        <strong style="font-size:0.88rem;">Recommended Field Actions:</strong>
         <ul class="actions" id="aiActions"></ul>
         <div class="safety-box" id="safetyNote">Safety check pending...</div>
-        <h2 style="margin-top:14px;"><span>Robot JSON Contract (Live)</span></h2>
+        <h2 style="margin-top:12px;"><span>Robot JSON Contract (Live)</span></h2>
         <pre id="jsonContract">{}</pre>
       </div>
     </div>
@@ -88,39 +95,88 @@
       document.getElementById("langBtn").textContent = lang === "en" ? "Viewing: English (Switch to Shona)" : "Viewing: ChiShona (Switch to English)";
       if (currentData) renderUI(currentData);
     }
-    function drawField(rowsData, activeRowIdx, scanX) {
+    function drawCamView(rowIdx, progress, rowObj) {
+      const c = document.getElementById("camCanvas"), ctx = c.getContext("2d");
+      ctx.fillStyle = "#08140e"; ctx.fillRect(0, 0, c.width, c.height);
+      // Scrolling foliage vine stem
+      const offset = (progress * 900) % 120;
+      ctx.strokeStyle = "#166534"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(0, 130); ctx.lineTo(c.width, 130); ctx.stroke();
+      for (let gx = -offset; gx < c.width + 60; gx += 60) {
+        ctx.fillStyle = "#14532d"; ctx.beginPath(); ctx.ellipse(gx + 20, 105, 18, 10, 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(gx + 35, 155, 18, 10, -0.3, 0, Math.PI * 2); ctx.fill();
+      }
+      // Detected tomato targets with AI bounding boxes
+      const r = rowObj || { ripe: 18, unripe: 20, uncertain: 2 };
+      const targets = [
+        { label: "RIPE 98%", color: "#ef4444", x: (240 - ((progress * 700) % 260)), y: 95, rad: 16 },
+        { label: "UNRIPE 95%", color: "#22c55e", x: (310 - ((progress * 700 + 90) % 260)), y: 150, rad: 14 },
+        { label: r.uncertain > 2 ? "OCCLUDED ?" : "RIPE 96%", color: r.uncertain > 2 ? "#f59e0b" : "#ef4444", x: (370 - ((progress * 700 + 170) % 260)), y: 115, rad: 15 }
+      ];
+      targets.forEach(t => {
+        if (t.x > 15 && t.x < c.width - 15) {
+          ctx.fillStyle = t.color; ctx.beginPath(); ctx.arc(t.x, t.y, t.rad, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = t.color; ctx.lineWidth = 2; ctx.strokeRect(t.x - 20, t.y - 20, 40, 40);
+          ctx.fillStyle = t.color; ctx.font = "bold 10px monospace"; ctx.fillText(t.label, t.x - 22, t.y - 24);
+        }
+      });
+      ctx.fillStyle = "rgba(15,23,42,0.85)"; ctx.fillRect(0, 0, c.width, 24);
+      ctx.fillStyle = "#38bdf8"; ctx.font = "bold 11px monospace";
+      ctx.fillText(rowIdx >= 0 ? `CAM_01 HSV | ROW ${rowIdx + 1}` : "CAM_01 HSV | STANDBY", 8, 16);
+    }
+    function drawField(rowsData, activeRowIdx, scanX, wheelPhase) {
       const c = document.getElementById("fieldCanvas"), ctx = c.getContext("2d");
       ctx.clearRect(0, 0, c.width, c.height);
       for (let i = 0; i < 4; i++) {
-        const y = 18 + i * 54;
-        ctx.fillStyle = "#172033"; ctx.fillRect(30, y, 500, 34);
-        ctx.strokeStyle = "#334155"; ctx.strokeRect(30, y, 500, 34);
-        ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif"; ctx.fillText("R" + (i + 1), 8, y + 21);
-        const r = rowsData && rowsData[i] ? rowsData[i] : { ripe: 12, unripe: 15, uncertain: 2 };
-        const dots = [...Array(Math.min(r.ripe, 18)).fill("#ef4444"), ...Array(Math.min(r.unripe, 18)).fill("#22c55e"), ...Array(Math.min(r.uncertain, 6)).fill("#f59e0b")];
+        const y = 18 + i * 58;
+        ctx.fillStyle = "#172033"; ctx.fillRect(28, y, 315, 24);
+        ctx.strokeStyle = "#334155"; ctx.strokeRect(28, y, 315, 24);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "bold 11px sans-serif"; ctx.fillText("R" + (i + 1), 6, y + 16);
+        const r = rowsData && rowsData[i] ? rowsData[i] : { ripe: 12, unripe: 14, uncertain: 2 };
+        const dots = [...Array(Math.min(r.ripe, 14)).fill("#ef4444"), ...Array(Math.min(r.unripe, 14)).fill("#22c55e"), ...Array(Math.min(r.uncertain, 5)).fill("#f59e0b")];
         dots.forEach((color, idx) => {
-          const dx = 45 + (idx * 24) % 470, dy = y + 9 + (idx % 2) * 15;
+          const dx = 38 + (idx * 20) % 295, dy = y + 7 + (idx % 2) * 10;
           if (activeRowIdx === -1 || i < activeRowIdx || (i === activeRowIdx && dx <= scanX)) {
-            ctx.beginPath(); ctx.arc(dx, dy, 4.5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+            ctx.beginPath(); ctx.arc(dx, dy, 3.8, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
           }
         });
       }
       if (activeRowIdx >= 0 && activeRowIdx < 4) {
-        const ry = 18 + activeRowIdx * 54 + 5;
-        ctx.fillStyle = "#38bdf8"; ctx.fillRect(scanX - 14, ry, 28, 24);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.2)";
-        ctx.beginPath(); ctx.moveTo(scanX + 14, ry + 12); ctx.lineTo(scanX + 44, ry - 6); ctx.lineTo(scanX + 44, ry + 30); ctx.closePath(); ctx.fill();
+        const ry = 18 + activeRowIdx * 58 + 26;
+        // Rover wheels & chassis driving in aisle below active row
+        ctx.fillStyle = "#0284c7"; ctx.fillRect(scanX - 16, ry, 32, 18);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(scanX - 6, ry + 4, 12, 10);
+        ctx.fillStyle = Math.sin(wheelPhase) > 0 ? "#94a3b8" : "#475569";
+        ctx.fillRect(scanX - 14, ry - 3, 8, 3); ctx.fillRect(scanX + 6, ry - 3, 8, 3);
+        ctx.fillRect(scanX - 14, ry + 18, 8, 3); ctx.fillRect(scanX + 6, ry + 18, 8, 3);
+        // Side-looking camera scan beam into tomato row
+        ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.beginPath(); ctx.moveTo(scanX, ry); ctx.lineTo(scanX - 18, ry - 26); ctx.lineTo(scanX + 18, ry - 26); ctx.closePath(); ctx.fill();
       }
     }
     function animateScan(rowsData, onComplete) {
       if (animFrame) cancelAnimationFrame(animFrame);
-      let row = 0, x = 40;
-      document.getElementById("simStatus").textContent = "Scanning rows 1-4...";
+      let row = 0, x = 32, phase = 0;
+      document.getElementById("simStatus").textContent = "Rover Active...";
       function step() {
-        x += 18;
-        if (x > 520) { x = 40; row++; }
-        if (row < 4) { drawField(rowsData, row, x); animFrame = requestAnimationFrame(step); }
-        else { drawField(rowsData, -1, 520); document.getElementById("simStatus").textContent = "Scan Complete"; onComplete(); }
+        x += 2.2; phase += 0.4;
+        const prog = (x - 32) / 305;
+        if (x > 337) { x = 32; row++; }
+        if (row < 4) {
+          drawField(rowsData, row, x, phase);
+          drawCamView(row, prog, rowsData[row]);
+          const liveDet = rowsData.slice(0, row).reduce((s, r) => s + r.total_detected, 0) + Math.floor(prog * rowsData[row].total_detected);
+          document.getElementById("hudPos").textContent = `ROW: ${row + 1}/4 | X: ${(prog * 15).toFixed(1)}m`;
+          document.getElementById("hudVel").textContent = "VEL: 0.45 m/s";
+          document.getElementById("hudDet").textContent = `DETECTIONS: ${liveDet}`;
+          animFrame = requestAnimationFrame(step);
+        } else {
+          drawField(rowsData, -1, 337, 0);
+          drawCamView(-1, 0, null);
+          document.getElementById("simStatus").textContent = "Mission Complete";
+          document.getElementById("hudVel").textContent = "VEL: 0.00 m/s";
+          onComplete();
+        }
       }
       step();
     }
@@ -144,7 +200,7 @@
       document.getElementById("jsonContract").textContent = JSON.stringify({ command_sent: data.command, robot_telemetry_summary: t.summary }, null, 2);
     }
     async function runScout(mode) {
-      document.getElementById("aiSummary").textContent = "Aerionix Agro-Bot scouting & querying CAIMEx AI...";
+      document.getElementById("aiSummary").textContent = "Aerionix Agro-Bot driving rows 1-4 & querying CAIMEx AI...";
       const question = document.getElementById("questionInput").value;
       const res = await fetch("/api/scout", {
         method: "POST",
