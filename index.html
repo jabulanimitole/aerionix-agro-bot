@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aerionix Agro-Bot | Recorded scan results</title>
+<style>
+  :root { --bg:#0b1220; --panel:#111a2c; --panel2:#0e1626; --line:#22304a; --text:#e6edf7; --muted:#8a9ab5; --green:#2fbf71; --red:#e5484d; --amber:#f2a93b; --blue:#4aa3ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .logo { width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,#2fbf71,#1d7a4a); display:grid; place-items:center; font-weight:800; color:#04150b; font-size:18px; }
+  h1 { font-size:19px; } header p { color:var(--muted); font-size:12.5px; }
+  .note { background:rgba(74,163,255,.08); border:1px solid rgba(74,163,255,.35); border-radius:10px; padding:10px 12px; margin-bottom:14px; color:#bcd9ff; font-size:13px; }
+  .note a { color:#8cc4ff; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+  select, button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font:600 13px system-ui,sans-serif; cursor:pointer; }
+  button.on { background:#24406b; }
+  .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .kpi .v { font-size:22px; font-weight:700; } .kpi .l { color:var(--muted); font-size:12px; }
+  .grid { display:grid; grid-template-columns:1.2fr 1fr; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .card h2 { font-size:12.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin-bottom:10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; } th { color:var(--muted); font-size:12px; }
+  .pill { padding:2px 8px; border-radius:6px; font-size:12px; font-weight:600; }
+  .r { background:rgba(229,72,77,.15); color:#ff8c8f; } .u { background:rgba(47,191,113,.15); color:#7fe0aa; } .q { background:rgba(242,169,59,.15); color:#ffc56e; }
+  .summary { background:var(--panel2); border-left:3px solid var(--green); padding:10px 12px; border-radius:6px; margin:8px 0 10px; }
+  ol { margin:6px 0 0 18px; } li { margin-bottom:5px; }
+  .safety { margin-top:10px; background:rgba(242,169,59,.08); border:1px solid rgba(242,169,59,.35); color:#ffd48a; border-radius:8px; padding:9px 11px; font-size:13px; }
+  .urg { padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; background:rgba(242,169,59,.2); color:#ffc56e; float:right; }
+  pre { background:#070d18; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:11.5px; max-height:280px; overflow:auto; color:#b8c6dc; }
+  .muted { color:var(--muted); }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">A</div>
+    <div>
+      <h1>Aerionix Agro-Bot &middot; Autonomous Tomato Scouting</h1>
+      <p>Aerionix Robotics Pvt Ltd, Harare &middot; ROS 2 Jazzy &middot; Gazebo &middot; OpenCV &middot; CAIMEx AI &middot; Econet E-Novate Hackathon 2026</p>
+    </div>
+  </header>
+
+  <div class="note">
+    <strong>Recorded results.</strong> This page replays real scans saved by the robot on 4 December 2026: the robot's
+    per-row counts, accuracy against simulator ground truth, and the live CAIMEx answer it received. The live robot
+    needs the Gazebo simulator, so watch the demo video for it in action, or run it yourself from the
+    <a href="https://github.com/jabulanimitole/aerionix-agro-bot">GitHub repository</a> (<code>./start.sh</code>).
+  </div>
+
+  <div class="bar">
+    <span class="muted">Scan:</span>
+    <select id="scan"></select>
+    <span style="flex:1"></span>
+    <button id="en" class="on">English</button>
+    <button id="sn">ChiShona</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v" style="color:var(--red)" id="kR">-</div><div class="l">Ripe tomatoes counted</div></div>
+    <div class="kpi"><div class="v" style="color:var(--green)" id="kU">-</div><div class="l">Unripe tomatoes counted</div></div>
+    <div class="kpi"><div class="v" style="color:var(--blue)" id="kKg">-</div><div class="l">Harvestable now (est.)</div></div>
+    <div class="kpi"><div class="v" style="color:var(--amber)" id="kC">-</div><div class="l">20 kg crates (AI)</div></div>
+    <div class="kpi"><div class="v" id="kA">-</div><div class="l">Count accuracy vs ground truth</div></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Per-row results</h2>
+        <table>
+          <thead><tr><th>Row</th><th>Ripe</th><th>Unripe</th><th>Uncertain</th><th>Yield</th><th>Ground truth (R / U)</th><th>Accuracy</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="muted" style="margin-top:8px;font-size:12px" id="meta"></p>
+      </div>
+      <div class="card">
+        <h2>Robot &harr; AI data contract (JSON sent to CAIMEx)</h2>
+        <pre id="json"></pre>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>CAIMEx AI agronomist <span class="urg" id="urg">-</span></h2>
+        <strong id="prio" style="font-size:16px">-</strong>
+        <div class="summary" id="sum">Loading...</div>
+        <strong style="font-size:13px">Recommended actions</strong>
+        <ol id="act"></ol>
+        <div class="safety" id="safe"></div>
+        <p class="muted" style="margin-top:8px;font-size:12px" id="model"></p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const FILES = ["scan-20261204-175401.json","scan-20261204-175356.json","scan-20261204-153816.json","scan-20261204-153809.json","scan-20261204-153730.json",
+  "scan-20261204-152913.json","scan-20261204-152910.json","scan-20261204-144735.json",
+  "scan-20261204-142411.json","scan-20261204-142353.json","scan-20261204-113259.json"];
+const $ = id => document.getElementById(id);
+let scans = [], cur = null, lang = "en";
+
+function label(f, d) {
+  const t = f.match(/(\d{2})(\d{2})(\d{2})\.json/);
+  const n = d.telemetry.summary.rows_scanned;
+  return `${t[1]}:${t[2]} - ${d.telemetry.route === "full" ? "Full field" : d.telemetry.route === "centre" ? "Centre aisle" : "Scan"} (${n} row${n === 1 ? "" : "s"})`;
+}
+function show() {
+  const d = cur, t = d.telemetry, s = t.summary, a = d.ai.advice;
+  $("kR").textContent = s.total_ripe; $("kU").textContent = s.total_unripe;
+  $("kKg").textContent = s.estimated_harvest_kg + " kg"; $("kC").textContent = a.estimated_crates_20kg;
+  $("kA").textContent = s.mean_count_accuracy_pct == null ? "-" : s.mean_count_accuracy_pct + "%";
+  $("rows").innerHTML = t.rows.filter(r => r.scanned !== false).map(r =>
+    `<tr><td><strong>Row ${r.row}</strong></td><td><span class="pill r">${r.ripe}</span></td><td><span class="pill u">${r.unripe}</span></td>` +
+    `<td><span class="pill q">${r.uncertain}</span></td><td>${r.harvestable_kg} kg</td>` +
+    `<td class="muted">${r.ground_truth ? r.ground_truth.ripe + " / " + r.ground_truth.unripe : "-"}</td>` +
+    `<td>${r.count_accuracy_pct == null ? "-" : r.count_accuracy_pct + "%"}</td></tr>`).join("");
+  $("meta").textContent = `Localisation: ${t.localisation || t.heading_source || "-"} · recorded ${t.timestamp}`;
+  $("urg").textContent = a.harvest_urgency;
+  $("prio").textContent = (lang === "en" ? "Pick first: Row " : "Tanga kukohwa: Mutsetse ") + a.priority_row;
+  $("sum").textContent = lang === "en" ? a.summary_en : a.summary_sn;
+  const ol = $("act"); ol.innerHTML = "";
+  (lang === "en" ? a.action_items_en : a.action_items_sn).forEach(x => { const li = document.createElement("li"); li.textContent = x; ol.appendChild(li); });
+  $("safe").textContent = "Safety: " + a.safety_note;
+  $("model").textContent = d.ai.status === "ok" ? "Answered live by CAIMEx (" + d.ai.served_model + "), validated against the JSON schema." : "Answered by the rule-based failsafe.";
+  $("json").textContent = JSON.stringify(t, null, 2);
+}
+$("en").onclick = () => { lang = "en"; $("en").classList.add("on"); $("sn").classList.remove("on"); if (cur) show(); };
+$("sn").onclick = () => { lang = "sn"; $("sn").classList.add("on"); $("en").classList.remove("on"); if (cur) show(); };
+$("scan").onchange = () => { cur = scans[+$("scan").value].d; show(); };
+
+Promise.all(FILES.map(f => fetch("reports/" + f).then(r => r.ok ? r.json() : null).then(d => d && d.telemetry && d.ai ? { f, d } : null).catch(() => null)))
+  .then(list => {
+    scans = list.filter(Boolean).filter(x => x.d.telemetry.summary.rows_scanned > 0);
+    scans.sort((x, y) => y.d.telemetry.summary.rows_scanned - x.d.telemetry.summary.rows_scanned || (y.f > x.f ? 1 : -1));
+    if (!scans.length) { $("sum").textContent = "No recorded scans found."; return; }
+    $("scan").innerHTML = scans.map((x, i) => `<option value="${i}">${label(x.f, x.d)}</option>`).join("");
+    cur = scans[0].d; show();
+  });
+</script>
+</body>
+</html>
