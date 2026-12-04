@@ -1,0 +1,88 @@
+{
+  "command": {
+    "action": "scout",
+    "route": "full",
+    "mode": "gazebo-live"
+  },
+  "telemetry": {
+    "status": "ok",
+    "robot_id": "AERIONIX-AGRO-01",
+    "source": "gazebo-live",
+    "route": "full",
+    "gazebo_connected": true,
+    "heading_source": "imu",
+    "timestamp": "2026-12-04T09:32:43.987795+00:00",
+    "summary": {
+      "rows_scanned": 0,
+      "total_ripe": 0,
+      "total_unripe": 0,
+      "total_uncertain": 0,
+      "estimated_harvest_kg": 0.0,
+      "mean_count_accuracy_pct": null
+    },
+    "rows": [
+      {
+        "row": 1,
+        "scanned": false,
+        "camera_passes": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 2,
+        "scanned": false,
+        "camera_passes": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 3,
+        "scanned": false,
+        "camera_passes": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 4,
+        "scanned": false,
+        "camera_passes": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      }
+    ]
+  },
+  "ai": {
+    "status": "ok",
+    "served_model": "deepseek-v4-flash",
+    "advice": {
+      "priority_row": 0,
+      "harvest_urgency": "Monitor",
+      "estimated_crates_20kg": 0,
+      "summary_en": "The robot completed its full route but scanned no rows at all: rows 1 to 4 each recorded 0 camera passes, 0 ripe, 0 unripe and 0 uncertain fruit, so there is no harvest data from this run. Estimated harvest is 0 kg and 0 crates of 20 kg, and no row can be prioritised or harvested until it is actually scouted. Camera count accuracy is not available for this run (mean_count_accuracy_pct is null), so no detection figures should be quoted to buyers or the team.",
+      "summary_sn": "Robhoti rafamba nzira yose asi hapana munda wakaongororwa: row 1 kusvika 4 hadzina kana kamera kayapfuura, uye hapana michero yakaonekwa. Saka hapana huwandu hwekukohwa hwatinoona uye hapana crate dze20kg dzatinogona kuronga nhasi. Tinofanira kuongorora minda yose nemaziso isati tacheka kana kuodha macrates.",
+      "action_items_en": [
+        "Re-run the camera scan on rows 1-4 and confirm the camera and lighting are working before the next pass.",
+        "Send field workers to walk rows 1-4 and hand-count ripe fruit, since no row has valid robot data.",
+        "Do not book or load 20 kg crates for Mbare Musika or retail until a confirmed ripe count exists."
+      ],
+      "action_items_sn": [
+        "Dzokororai kuongorora kwemakamera parow 1-4 uye tarisai kuti kamera nemwenje zvinoshanda here.",
+        "Tumirai vashandi kunofamba muminda 1-4 kunoverenga michero yakaibva nemaoko, nekuti hapana data yemushandisi werobhoti.",
+        "Musaodha kana kurodha macrates e20kg eMbare Musika kusvika huwandu hwekucheka hwasimbiswa."
+      ],
+      "safety_note": "This run captured no vision data (0 camera passes, accuracy null), so every count must be confirmed by a human scout before any harvesting or crate logistics are arranged."
+    }
+  }
+}

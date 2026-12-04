@@ -3,7 +3,7 @@ import os
 import urllib.request
 import urllib.error
 
-def load_env(filepath=".env"):
+def load_env(filepath=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")):
     if not os.path.exists(filepath):
         return
     with open(filepath, "r", encoding="utf-8") as f:
@@ -19,9 +19,12 @@ SYSTEM_PROMPT = """You are the Aerionix Agro-Bot AI Agronomist built by Aerionix
 You analyze tomato row scouting telemetry from an autonomous field robot and advise Zimbabwean smallholder and commercial farmers.
 Safety & Reliability Rules:
 1. Base all numbers strictly on the provided telemetry JSON. Never invent counts.
-2. Flag any row with high 'uncertain' fruit counts (>2) for manual human inspection due to leaf occlusion or lighting glare.
-3. Never prescribe restricted chemical pesticides; recommend safe harvesting, sorting, and crate logistics (e.g., standard 20kg Zimbabwean tomato crates for Mbare Musika or retail supply).
-4. Respond ONLY with a valid JSON object matching this exact schema (no markdown fences, no extra text):
+2. Only rows with "scanned": true have data. Never recommend harvesting a row that was not scanned; say it must be scouted first.
+3. Flag any row with high 'uncertain' fruit counts (>2) for manual human inspection due to leaf occlusion or lighting glare.
+4. If "count_accuracy_pct" is present, mention the camera count accuracy honestly and do not overstate it.
+5. Never prescribe restricted chemical pesticides; recommend safe harvesting, sorting, and crate logistics (e.g., standard 20kg Zimbabwean tomato crates for Mbare Musika or retail supply).
+6. If the farmer asks something unrelated to farming or unsafe, politely decline in the summary and give only scan-based advice.
+7. Respond ONLY with a valid JSON object matching this exact schema (no markdown fences, no extra text):
 {
   "priority_row": <integer>,
   "harvest_urgency": "<Immediate | Within 48 Hours | Monitor>",
@@ -32,6 +35,25 @@ Safety & Reliability Rules:
   "action_items_sn": ["<danho 1>", "<danho 2>", "<danho 3>"],
   "safety_note": "<1 sentence on vision uncertainty or safe handling>"
 }"""
+
+REQUIRED = {
+    "priority_row": int, "harvest_urgency": str, "estimated_crates_20kg": (int, float),
+    "summary_en": str, "summary_sn": str, "action_items_en": list, "action_items_sn": list,
+    "safety_note": str,
+}
+
+
+def validate_advice(advice):
+    """Reject any model answer that does not match the schema; the caller then uses the failsafe."""
+    if not isinstance(advice, dict):
+        raise ValueError("advice is not a JSON object")
+    for key, typ in REQUIRED.items():
+        if key not in advice or not isinstance(advice[key], typ):
+            raise ValueError(f"advice field missing or wrong type: {key}")
+    if advice["harvest_urgency"] not in ("Immediate", "Within 48 Hours", "Monitor"):
+        advice["harvest_urgency"] = "Monitor"
+    return advice
+
 
 def analyze_telemetry(telemetry: dict, farmer_question: str = "") -> dict:
     api_key = os.environ.get("CAIMEX_API_KEY", "")
@@ -65,18 +87,18 @@ def analyze_telemetry(telemetry: dict, farmer_question: str = "") -> dict:
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with urllib.request.urlopen(req, timeout=45) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
         content = raw["choices"][0]["message"]["content"].strip()
         # Strip accidental markdown code fences if present
         if content.startswith("```"):
             content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
-        parsed = json.loads(content)
+        parsed = validate_advice(json.loads(content))
         served_model = raw.get("caimex_routing", {}).get("served_model", raw.get("model", model))
         return {"status": "ok", "served_model": served_model, "advice": parsed}
     except Exception as exc:
         # Safe deterministic fallback so the demo never crashes
-        rows = telemetry.get("rows", [])
+        rows = [r for r in telemetry.get("rows", []) if r.get("scanned", True)]
         best = max(rows, key=lambda r: r.get("ripe", 0)) if rows else {"row": 1, "ripe": 0}
         total_kg = telemetry.get("summary", {}).get("estimated_harvest_kg", 0.0)
         return {

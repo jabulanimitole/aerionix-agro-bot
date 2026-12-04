@@ -1,0 +1,112 @@
+{
+  "command": {
+    "action": "scout",
+    "route": "full",
+    "mode": "gazebo-live"
+  },
+  "telemetry": {
+    "status": "ok",
+    "robot_id": "AERIONIX-AGRO-01",
+    "source": "gazebo-live",
+    "route": "full",
+    "gazebo_connected": true,
+    "localisation": "rtk-sim",
+    "timestamp": "2026-12-04T13:37:01.343931+00:00",
+    "summary": {
+      "rows_scanned": 4,
+      "total_ripe": 110,
+      "total_unripe": 146,
+      "total_uncertain": 8,
+      "estimated_harvest_kg": 14.3,
+      "mean_count_accuracy_pct": 62.2
+    },
+    "rows": [
+      {
+        "row": 1,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 16,
+        "unripe": 26,
+        "uncertain": 0,
+        "total_detected": 42,
+        "harvestable_kg": 2.08,
+        "ground_truth": {
+          "ripe": 26,
+          "unripe": 42
+        },
+        "count_accuracy_pct": 61.8
+      },
+      {
+        "row": 2,
+        "scanned": true,
+        "camera_passes": 2,
+        "sides_viewed": 2,
+        "ripe": 41,
+        "unripe": 54,
+        "uncertain": 3,
+        "total_detected": 98,
+        "harvestable_kg": 5.33,
+        "ground_truth": {
+          "ripe": 24,
+          "unripe": 41
+        },
+        "count_accuracy_pct": 53.8
+      },
+      {
+        "row": 3,
+        "scanned": true,
+        "camera_passes": 2,
+        "sides_viewed": 2,
+        "ripe": 38,
+        "unripe": 48,
+        "uncertain": 4,
+        "total_detected": 90,
+        "harvestable_kg": 4.94,
+        "ground_truth": {
+          "ripe": 29,
+          "unripe": 47
+        },
+        "count_accuracy_pct": 86.8
+      },
+      {
+        "row": 4,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 15,
+        "unripe": 18,
+        "uncertain": 1,
+        "total_detected": 34,
+        "harvestable_kg": 1.95,
+        "ground_truth": {
+          "ripe": 32,
+          "unripe": 39
+        },
+        "count_accuracy_pct": 46.5
+      }
+    ]
+  },
+  "ai": {
+    "status": "ok",
+    "served_model": "deepseek-v4-flash",
+    "advice": {
+      "priority_row": 3,
+      "harvest_urgency": "Immediate",
+      "estimated_crates_20kg": 0.72,
+      "summary_en": "Row 3 is the priority: 38 ripe fruit and about 4.94 kg, with the best camera accuracy on the route at 86.8%. Row 2 shows the highest ripe count (41, ~5.33 kg) but its accuracy is only 53.8% and it has 3 uncertain fruit, so it must be hand-checked before picking. Total estimated harvest across all four scanned rows is only 14.3 kg — under one standard 20 kg crate — so consolidate, grade and move it quickly.",
+      "summary_sn": "Row 3 ndiyo inofanira kukohwa kutanga: ine madomasi 38 akaibva uye 4.94 kg, uye kuverenga kwekamera kwakarurama zvikuru (86.8%). Row 2 ine madomasi akawanda (41, 5.33 kg) asi kuverenga kwayo hakuna kururama (53.8%) uye kune madomasi matatu asina chokwadi, saka munhu anofanira kuongorora ega asati akohwa. Kukohwa kwese kuri 14.3 kg chete — zviri pasi pekreti rimwe remakirogiramu makumi maviri — saka ungudzai, sarurai uye endai nawo nekukurumidza.",
+      "action_items_en": [
+        "Harvest row 3 first (38 ripe, ~4.94 kg) and row 2 second, but send a worker to hand-verify the 4 uncertain fruit on row 3 and the 3 on row 2 before picking.",
+        "Grade in the field and pack into standard 20 kg Zimbabwean crates; the whole harvest is under one crate, so keep crates shaded and deliver to Mbare Musika or your retail buyer the same day.",
+        "Re-scan rows 1 and 4 with a second camera pass (only one side was viewed) and re-check row 4's low 46.5% accuracy before booking harvest labour for them."
+      ],
+      "action_items_sn": [
+        "Kohwai row 3 kutanga (madomasi 38 akaibva, 4.94 kg), row 2 ichitevera, asi tumirai mushandi kunoona madomasi asina chokwadi mana pa row 3 uye matatu pa row 2 asati akohwa.",
+        "Sarurai madomasi mumakreti emakirogiramu makumi maviri eZimbabwe; kukohwa kwese kuri pasi pekreti rimwe, saka chengetedzai makreti munzvimbo ine mumvuri uye endai nawo kuMbare Musika zuva rimwe chetero.",
+        "Dzokororai kuongorora row 1 na row 4 nekamera (divi rimwe chete rakaonekwa) uye tarisai row 4 inokwana 46.5% musati maronga vanhu vekukohwa."
+      ],
+      "safety_note": "Camera count accuracy averaged only 62.2% across the route (row 4 as low as 46.5%) and rows 2 and 3 each had more than 2 uncertain fruit, so a person must verify counts by hand and handle crates carefully before labour and transport are committed."
+    }
+  }
+}

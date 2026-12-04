@@ -1,5 +1,17 @@
+"""Aerionix Agro-Bot web server.
+
+Serves the dashboard, streams the annotated Gazebo camera feeds (MJPEG), drives the
+robot through the GazeboScoutNode, and sends scan results to CAIMEx.
+
+Run (with Gazebo already running):
+    source /opt/ros/jazzy/setup.bash
+    cd ~/aerionix-agro-bot && python3 web/server.py
+"""
+import atexit
 import json
 import os
+import signal
+import subprocess
 import sys
 import threading
 import time
@@ -9,43 +21,115 @@ import cv2
 import numpy as np
 import rclpy
 
-sys.path.insert(0, os.path.abspath("."))
-from robot.gazebo_scout import GazeboScoutNode
-from robot.scout_robot import execute_command
-from web.caimex_client import analyze_telemetry
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from robot.gazebo_scout import GazeboScoutNode  # noqa: E402
+from robot.scout_robot import execute_command    # noqa: E402
+from web.caimex_client import analyze_telemetry  # noqa: E402
 
-STATIC_DIR = os.path.join(os.path.abspath("."), "web", "static")
+STATIC_DIR = os.path.join(ROOT, "web", "static")
+REPORTS_DIR = os.path.join(ROOT, "reports")
+os.makedirs(REPORTS_DIR, exist_ok=True)
+
+WORLD = os.environ.get("GZ_WORLD", "tomato_field")
+BRIDGE = None
+
+
+def start_pose_bridge():
+    """Bridge Gazebo's robot pose into ROS so the robot always knows exactly where it is."""
+    global BRIDGE
+    gz_topic = f"/world/{WORLD}/dynamic_pose/info"
+    try:
+        BRIDGE = subprocess.Popen(
+            ["ros2", "run", "ros_gz_bridge", "parameter_bridge",
+             f"{gz_topic}@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V",
+             "--ros-args", "-r", f"{gz_topic}:=/aerionix/sim_pose"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as exc:
+        print(f"[warn] pose bridge not started ({exc}); using odometry instead")
+
+
+def reset_robot():
+    """Teleport the robot back to the start of the centre aisle (Gazebo set_pose service)."""
+    GZ_NODE.stop_mission("Resetting")
+    req = 'name: "%s", position: {x: %s, y: %s, z: 0.3}, orientation: {w: 1}' % (
+        os.environ.get("ROBOT_NAME", "parc_robot"), os.environ.get("SPAWN_X", "-1.5"), os.environ.get("SPAWN_Y", "0.0"))
+    try:
+        out = subprocess.run(["gz", "service", "-s", f"/world/{WORLD}/set_pose", "--reqtype", "gz.msgs.Pose",
+                              "--reptype", "gz.msgs.Boolean", "--timeout", "3000", "--req", req],
+                             capture_output=True, text=True, timeout=6)
+        ok = "true" in out.stdout
+    except Exception:
+        ok = False
+    GZ_NODE.reset_pose()
+    return ok
+
+
 rclpy.init()
 GZ_NODE = GazeboScoutNode()
 threading.Thread(target=rclpy.spin, args=(GZ_NODE,), daemon=True).start()
 
+
+def shutdown(*_):
+    """Always leave the robot stopped, even if the server is closed with Ctrl+C."""
+    try:
+        GZ_NODE.publish_stop()
+        time.sleep(0.2)
+        if BRIDGE and BRIDGE.poll() is None:
+            BRIDGE.terminate()
+    except Exception:
+        pass
+
+
+atexit.register(shutdown)
+signal.signal(signal.SIGTERM, lambda *a: (shutdown(), sys.exit(0)))
+
+
 def placeholder_jpg(label):
     img = np.zeros((240, 320, 3), dtype=np.uint8)
-    img[:] = (24, 17, 11)
-    cv2.putText(img, label, (18, 115), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (56, 189, 248), 2)
-    cv2.putText(img, "Waiting for Gazebo frame...", (18, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (148, 163, 184), 1)
+    img[:] = (42, 23, 15)
+    cv2.putText(img, label, (18, 110), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (248, 189, 56), 2)
+    cv2.putText(img, "Waiting for Gazebo camera...", (18, 140), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (184, 163, 148), 1)
     _, jpg = cv2.imencode(".jpg", img)
     return jpg.tobytes()
+
 
 class AerionixHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=STATIC_DIR, **kwargs)
+
+    def log_message(self, fmt, *args):
+        # keep the terminal readable: hide the twice-a-second status polls
+        if "/api/gazebo/status" in (args[0] if args else ""):
+            return
+        super().log_message(fmt, *args)
 
     def send_json(self, code, obj):
         data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(data)
 
+    def read_body(self):
+        length = int(self.headers.get("Content-Length", 0) or 0)
+        if not length:
+            return {}
+        try:
+            return json.loads(self.rfile.read(length).decode("utf-8"))
+        except Exception:
+            return {}
+
     def do_GET(self):
-        if self.path == "/api/gazebo/status":
+        if self.path.startswith("/api/gazebo/status"):
             self.send_json(200, GZ_NODE.get_snapshot())
-        elif self.path in ("/stream/left.mjpg", "/stream/right.mjpg"):
+        elif self.path.startswith("/stream/left.mjpg") or self.path.startswith("/stream/right.mjpg"):
             side = "left" if "left" in self.path else "right"
             self.send_response(200)
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             fallback = placeholder_jpg(f"{side.upper()} CAMERA")
             try:
@@ -60,31 +144,43 @@ class AerionixHandler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length", 0))
-        body = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+        body = self.read_body()
         if self.path == "/api/gazebo/start":
-            GZ_NODE.start_mission()
-            self.send_json(200, {"status": "started", "snapshot": GZ_NODE.get_snapshot()})
+            route = body.get("route", "full")
+            GZ_NODE.start_mission(route)
+            self.send_json(200, {"status": "started", "route": route})
+        elif self.path == "/api/gazebo/reset":
+            self.send_json(200, {"status": "reset", "ok": reset_robot()})
         elif self.path == "/api/gazebo/stop":
             GZ_NODE.stop_mission()
-            self.send_json(200, {"status": "stopped", "snapshot": GZ_NODE.get_snapshot()})
+            self.send_json(200, {"status": "stopped"})
         elif self.path == "/api/scout":
             mode = body.get("mode", "gazebo")
-            question = body.get("question", "")
+            question = str(body.get("question", ""))[:500]
             if mode == "gazebo":
-                snap = GZ_NODE.get_snapshot()
-                telemetry = snap["telemetry"]
-                command = {"action": "scout", "rows": list(range(1, 5)), "mode": "gazebo-live"}
+                telemetry = GZ_NODE.get_snapshot()["telemetry"]
+                command = {"action": "scout", "route": telemetry["route"], "mode": "gazebo-live"}
             else:
-                command = {"action": "scout", "rows": list(range(1, 5)), "mode": mode}
+                command = {"action": "scout", "rows": list(range(1, 5)), "mode": "replay"}
                 telemetry = execute_command(command)
             ai_result = analyze_telemetry(telemetry, farmer_question=question)
-            self.send_json(200, {"command": command, "telemetry": telemetry, "ai": ai_result})
+            result = {"command": command, "telemetry": telemetry, "ai": ai_result}
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            with open(os.path.join(REPORTS_DIR, f"scan-{stamp}.json"), "w", encoding="utf-8") as f:
+                json.dump(result, f, indent=2, ensure_ascii=False)
+            self.send_json(200, result)
         else:
             self.send_error(404, "Not Found")
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     server = ThreadingHTTPServer(("0.0.0.0", port), AerionixHandler)
-    print(f"Aerionix Agro-Bot (Gazebo + CAIMEx) running at http://localhost:{port}")
-    server.serve_forever()
+    print(f"Aerionix Agro-Bot running at http://localhost:{port}  (Ctrl+C stops the server and the robot)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        shutdown()
+        os._exit(0)   # skip ROS teardown (avoids a harmless segfault message on exit)
