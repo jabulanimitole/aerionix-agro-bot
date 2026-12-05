@@ -55,12 +55,10 @@ echo "[1/3] Starting Gazebo tomato field..."
 ros2 launch tomato_farm_sim sim.launch.py > "$LOG_DIR/gazebo.log" 2>&1 &
 SIM_PID=$!
 
-echo -n "[2/3] Waiting for the robot to come alive"
-for _ in $(seq 1 180); do
-  if timeout 2 ros2 topic echo --once /odom > /dev/null 2>&1; then echo " ready."; break; fi
-  echo -n "."
-  sleep 1
-done
+# No blocking check here: the web server connects to Gazebo by itself as soon as it is up,
+# and the dashboard shows "Waiting for Gazebo" until then.
+echo "[2/3] Giving Gazebo a few seconds to open..."
+sleep 5
 
 echo "[3/3] Starting the Aerionix web server..."
 cd "$APP_DIR" || exit 1
