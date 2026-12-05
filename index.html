@@ -41,6 +41,11 @@
   .live form { margin-top:16px; display:grid; gap:8px; }
   .live input { border:1px solid var(--line); border-radius:8px; padding:11px 12px; font:inherit; background:#fff; }
   .small { font-size:13.5px; color:var(--leaf-2); margin-top:12px; }
+  .wait { height:8px; background:var(--line); border-radius:9px; overflow:hidden; margin-top:20px; }
+  .wait div { height:100%; width:0; background:var(--signal); transition:width 1s linear; }
+  .dot.start { background:var(--signal); animation:pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 7px rgba(44,110,145,.18); } }
+  @media (prefers-reduced-motion: reduce) { .dot.start { animation:none; } .wait div { transition:none; } }
 
   section.what { border-top:1px solid var(--line); padding:44px 0; display:grid; grid-template-columns:repeat(3, 1fr); gap:32px; }
   section.what h3 { font-size:18px; margin-bottom:8px; }
@@ -93,9 +98,15 @@
         <a class="cta" id="openLink" href="#" rel="noopener">Open the live robot</a>
         <p class="small">The simulation runs on our own computer in Harare and is shared with you through a secure link. One person drives at a time; if the robot is busy, watch for a minute and try again.</p>
       </div>
+      <div id="startBox" hidden>
+        <h2>Robot initialising.</h2>
+        <p>Please wait about 2 minutes while the simulation starts. The live robot opens here automatically when it is ready.</p>
+        <div class="wait"><div id="waitBar"></div></div>
+        <p class="small num" id="waitTxt">About 2:00 left</p>
+      </div>
       <div id="offlineBox" hidden>
         <h2>The robot computer is off right now.</h2>
-        <p>Ask for a live demo and the robot computer starts the simulation for you. This page shows the link as soon as it is ready, usually within one or two minutes.</p>
+        <p>Ask for a live demo and the robot computer starts the simulation for you. It takes about 2 minutes, and the live robot opens here automatically.</p>
         <form id="reqForm">
           <label for="who" style="position:absolute;left:-9999px">Your name or organisation</label>
           <input id="who" maxlength="80" placeholder="Your name or organisation (optional)" />
@@ -159,36 +170,65 @@ const $ = id => document.getElementById(id);
 
 function withTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]); }
 
-async function readLiveFile() {
-  // raw file first (no hourly limit), GitHub API as a backup
-  try {
+async function readLiveFile(fresh) {
+  // While waiting for a robot to start, ask the GitHub API (always fresh); otherwise use the raw
+  // file, which has no hourly limit but can lag by a minute or two.
+  const raw = async () => {
     const r = await withTimeout(fetch(`https://raw.githubusercontent.com/${REPO}/live/live.json?t=${Date.now()}`), 8000);
     if (r.ok) return await r.json();
-  } catch (e) {}
-  try {
-    const r = await withTimeout(fetch(`https://api.github.com/repos/${REPO}/contents/live.json?ref=live`), 8000);
+    throw new Error("raw");
+  };
+  const api = async () => {
+    const r = await withTimeout(fetch(`https://api.github.com/repos/${REPO}/contents/live.json?ref=live&t=${Date.now()}`), 8000);
     if (r.ok) return JSON.parse(atob((await r.json()).content.replace(/\n/g, "")));
-  } catch (e) {}
+    throw new Error("api");
+  };
+  const order = fresh ? [api, raw] : [raw, api];
+  for (const f of order) { try { return await f(); } catch (e) {} }
   return null;
 }
 
+async function robotAnswers(url) {
+  try {
+    const p = await withTimeout(fetch(url + "/api/pose?t=" + Date.now()), 10000);
+    return typeof (await p.json()).x === "number";
+  } catch (e) { return false; }
+}
+
+let waiting = false, waitStart = 0, timer = null;
+const WAIT_MS = 120000;
+
+function setState(state) {
+  $("onlineBox").hidden = state !== "online";
+  $("offlineBox").hidden = state !== "offline";
+  $("startBox").hidden = state !== "starting";
+  $("dot").className = "dot " + ({ online: "on", offline: "off", starting: "start" })[state];
+  $("stateTxt").textContent = ({ online: "Live robot online", offline: "Live robot offline", starting: "Robot initialising" })[state];
+}
+
+function startWaiting() {
+  if (waiting) return;
+  waiting = true; waitStart = Date.now(); setState("starting");
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const left = Math.max(0, WAIT_MS - (Date.now() - waitStart));
+    $("waitBar").style.width = (100 * (1 - left / WAIT_MS)) + "%";
+    const s = Math.ceil(left / 1000);
+    $("waitTxt").textContent = left > 0 ? `About ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left` : "Almost ready, still starting the simulation…";
+  }, 1000);
+}
+
 async function checkLive() {
-  let url = null;
-  const j = await readLiveFile();
-  if (j && j.status === "online" && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url)) url = j.url;
-  if (url) {
-    try {
-      const p = await withTimeout(fetch(url + "/api/pose?t=" + Date.now()), 10000);
-      const pose = await p.json();
-      if (typeof pose.x !== "number") url = null;
-    } catch (e) { url = null; }
-  }
-  if (url) {
-    $("dot").className = "dot on"; $("stateTxt").textContent = "Live robot online";
-    $("openLink").href = url; $("onlineBox").hidden = false; $("offlineBox").hidden = true;
+  const j = await readLiveFile(waiting);
+  const fresh = j && j.updated && (Date.now() - Date.parse(j.updated)) < 6 * 60000;
+  if (j && j.status === "online" && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url) && await robotAnswers(j.url)) {
+    $("openLink").href = j.url;
+    if (waiting) { $("waitTxt").textContent = "Ready. Opening the live robot…"; window.location.href = j.url; return; }
+    setState("online");
+  } else if (waiting || (j && j.status === "starting" && fresh)) {
+    startWaiting();
   } else {
-    $("dot").className = "dot off"; $("stateTxt").textContent = "Live robot offline";
-    $("offlineBox").hidden = false; $("onlineBox").hidden = true;
+    setState("offline");
   }
 }
 
@@ -197,10 +237,10 @@ $("reqForm").onsubmit = async (e) => {
   $("reqBtn").disabled = true;
   const who = $("who").value.trim().slice(0, 80) || "Someone";
   try {
-    await fetch(ALERT_TOPIC, { method: "POST", body: `${who} asked for a live demo of Aerionix Agro-Bot. Start it with: ./start.sh --public`,
+    const r = await fetch(ALERT_TOPIC, { method: "POST", body: `${who} asked for a live demo of Aerionix Agro-Bot.`,
       headers: { "Title": "Live demo requested", "Priority": "urgent", "Tags": "tomato,robot" } });
-    $("reqBtn").textContent = "Request sent";
-    $("reqMsg").textContent = "Request received. The robot is starting; keep this page open and the button to open it appears here when it is online (usually 1 to 2 minutes). Our team has been alerted too.";
+    if (!r.ok) throw new Error("send");
+    startWaiting();
   } catch (err) {
     $("reqBtn").disabled = false;
     $("reqMsg").textContent = "The request could not be sent. Check your connection and try again.";
@@ -208,7 +248,7 @@ $("reqForm").onsubmit = async (e) => {
 };
 
 checkLive();
-setInterval(checkLive, 30000);
+setInterval(() => checkLive(), 10000);
 
 // recorded scans from the repository
 let scans = [], cur = null, lang = "en";

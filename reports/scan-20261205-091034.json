@@ -1,0 +1,102 @@
+{
+  "command": {
+    "action": "scout",
+    "route": "centre",
+    "mode": "gazebo-live"
+  },
+  "telemetry": {
+    "status": "ok",
+    "robot_id": "AERIONIX-AGRO-01",
+    "source": "gazebo-live",
+    "route": "centre",
+    "gazebo_connected": true,
+    "localisation": "rtk-sim",
+    "timestamp": "2026-12-05T07:10:12.276420+00:00",
+    "summary": {
+      "rows_scanned": 2,
+      "total_ripe": 35,
+      "total_unripe": 40,
+      "total_uncertain": 3,
+      "estimated_harvest_kg": 4.55,
+      "mean_count_accuracy_pct": 52.8
+    },
+    "rows": [
+      {
+        "row": 1,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 2,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 17,
+        "unripe": 14,
+        "uncertain": 2,
+        "total_detected": 33,
+        "harvestable_kg": 2.21,
+        "ground_truth": {
+          "ripe": 24,
+          "unripe": 41
+        },
+        "count_accuracy_pct": 47.7
+      },
+      {
+        "row": 3,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 18,
+        "unripe": 26,
+        "uncertain": 1,
+        "total_detected": 45,
+        "harvestable_kg": 2.34,
+        "ground_truth": {
+          "ripe": 29,
+          "unripe": 47
+        },
+        "count_accuracy_pct": 57.9
+      },
+      {
+        "row": 4,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      }
+    ]
+  },
+  "ai": {
+    "status": "ok",
+    "served_model": "deepseek-v4-flash",
+    "advice": {
+      "priority_row": 3,
+      "harvest_urgency": "Within 48 Hours",
+      "estimated_crates_20kg": 0.23,
+      "summary_en": "Only rows 2 and 3 were scanned; rows 1 and 4 have no camera data and must be scouted by hand before any harvest decision. Row 3 is the priority with 18 ripe fruit detected (2.34 kg) followed by row 2 with 17 ripe (2.21 kg), giving roughly 4.55 kg total, or about 0.23 of a standard 20 kg crate. Be aware the camera count accuracy averaged only 52.8% (47.7% on row 2, 57.9% on row 3) and ground truth shows it undercounts, so treat these numbers as minimums and verify by hand.",
+      "summary_sn": "Mitsetse 2 ne3 ndiyo yakaongororwa chete; mitsetse 1 ne4 haina kuongororwa saka inofanira kutariswa nevanhu musati makohwa. Mutsetse 3 ndiwo unoda kutanga wakohwewa nokuti une michero 18 yakaibva, wozoteedza mutsetse 2 ine 17. Zvisinei, muchina unoona 53% chete yemichero, saka verengai nemokwenyu musati maendesa kumusika.",
+      "action_items_en": [
+        "Harvest row 3 first (18 ripe detected, 2.34 kg), then row 2 (17 ripe, 2.21 kg), and pack into standard 20 kg Zimbabwean crates for Mbare Musika or retail supply.",
+        "Send a worker to scout rows 1 and 4 on foot before any harvesting — the robot recorded zero camera passes on them, so no harvest advice can be given for those rows.",
+        "Hand-verify and sort fruit on rows 2 and 3 before crating, since camera accuracy was only 47.7% and 57.9%, and keep filled crates shaded and off the ground."
+      ],
+      "action_items_sn": [
+        "Kohwai mutsetse 3 kutanga (michero 18 yakaibva, 2.34 kg), mozoteedza mutsetse 2 (17, 2.21 kg), moisa mumakireti akajairika e20 kg eMbare Musika.",
+        "Tumirai mushandi kunotarisisa mitsetse 1 ne4 netsoka musati makohwa, nokuti muchina hauna kuipfuura nepawo uye hapana ruzivo rwuripo.",
+        "Verengai uye sarudzai michero pamitsetse 2 ne3 nemokwenyu musati maisa mumakireti, nokuti muchina unoona zvishoma, uye chengetedzai makireti munzvimbo inotonhorera asiri pasi."
+      ],
+      "safety_note": "Vision accuracy averaged only 52.8% with 3 uncertain fruit and confirmed undercounting, so treat all counts as minimums, confirm by hand before crating, and handle fruit gently without any chemical treatment."
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "command": {
+    "action": "scout",
+    "route": "centre",
+    "mode": "gazebo-live"
+  },
+  "telemetry": {
+    "status": "ok",
+    "robot_id": "AERIONIX-AGRO-01",
+    "source": "gazebo-live",
+    "route": "centre",
+    "gazebo_connected": true,
+    "localisation": "rtk-sim",
+    "timestamp": "2026-12-05T07:03:36.000012+00:00",
+    "summary": {
+      "rows_scanned": 2,
+      "total_ripe": 52,
+      "total_unripe": 59,
+      "total_uncertain": 3,
+      "estimated_harvest_kg": 6.76,
+      "mean_count_accuracy_pct": 78.5
+    },
+    "rows": [
+      {
+        "row": 1,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 2,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 26,
+        "unripe": 23,
+        "uncertain": 2,
+        "total_detected": 51,
+        "harvestable_kg": 3.38,
+        "ground_truth": {
+          "ripe": 24,
+          "unripe": 41
+        },
+        "count_accuracy_pct": 75.4
+      },
+      {
+        "row": 3,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 26,
+        "unripe": 36,
+        "uncertain": 1,
+        "total_detected": 63,
+        "harvestable_kg": 3.38,
+        "ground_truth": {
+          "ripe": 29,
+          "unripe": 47
+        },
+        "count_accuracy_pct": 81.6
+      },
+      {
+        "row": 4,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      }
+    ]
+  },
+  "ai": {
+    "status": "ok",
+    "served_model": "deepseek-v4-flash",
+    "advice": {
+      "priority_row": 3,
+      "harvest_urgency": "Within 48 Hours",
+      "estimated_crates_20kg": 0.34,
+      "summary_en": "Rows 2 and 3 were scanned and carry 52 ripe fruit between them, an estimated 6.76 kg — roughly a third of one standard 20 kg crate, so this is a light pick for Mbare Musika or direct retail. Row 3 is the priority: it has the same 26 ripe fruit as row 2 but a higher camera count accuracy (81.6% vs 75.4%) and a heavier unripe load still coming on. Rows 1 and 4 were not scanned at all and must be scouted by a person before any harvest is planned there.",
+      "summary_sn": "Mitsetse 2 ne3 yakaongororwa uye ine michero 52 yakaibva, ingangoita 6.76 kg — chikamu chimwe chete chekwende re20 kg, saka iko kukohwa kudiki kweMbare Musika kana kutengesa zvakananga. Mutsara 3 ndiwo wekutanga: une michero 26 yakaibva yakafanana nemutsara 2 asi kuongorora kwekamera kwakanyanya kunaka (81.6% pane 75.4%). Mitsetse 1 ne4 haina kuongororwa zvachose, saka munhu anofanira kuiongorora robhoti risati raita basa ipapo.",
+      "action_items_en": [
+        "Harvest rows 2 and 3 within 48 hours, grading ripe fruit into standard 20 kg Zimbabwean crates for Mbare Musika or retail supply.",
+        "Send a field worker to scout rows 1 and 4 on foot first — the robot logged zero camera passes, so no harvest estimate exists for them.",
+        "Hand-check the 3 uncertain detections (2 in row 2, 1 in row 3) where leaves or glare obscured fruit, and treat the counts as approximate."
+      ],
+      "action_items_sn": [
+        "Kohwai mitsetse 2 ne3 mukati memaawa 48, moisa michero yakaibva mumakwende e20 kg eZimbabwe ekutengesa kuMbare Musika.",
+        "Tumirai mushandi kunoongorora mitsetse 1 ne4 netsoka — robhoti harina kupfuura kamera, saka hapana fungidziro yekukohwa iripo.",
+        "Taridzai michero 3 isina chokwadi (2 mumutsara 2, 1 mumutsara 3) nemazvo nekuda kwemashizha kana chiedza chakavharidzira, uye torai huwandu semufungidziro."
+      ],
+      "safety_note": "Camera count accuracy averaged only 78.5% (row 2 lowest at 75.4%), so verify fruit numbers by hand and handle crates gently to avoid bruising before transport."
+    }
+  }
+}

@@ -7,7 +7,9 @@ set -e
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 REMOTE="$(git -C "$APP_DIR" remote get-url origin)"
 TMP="$(mktemp -d)"
-if [ "$1" = "offline" ] || [ -z "$1" ]; then STATUS=offline; URL=""; else STATUS=online; URL="$1"; fi
+if [ "$1" = "offline" ] || [ -z "$1" ]; then STATUS=offline; URL=""
+elif [ "$1" = "starting" ]; then STATUS=starting; URL=""
+else STATUS=online; URL="$1"; fi
 printf '{"status":"%s","url":"%s","updated":"%s"}\n' "$STATUS" "$URL" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$TMP/live.json"
 cd "$TMP"
 git init -q

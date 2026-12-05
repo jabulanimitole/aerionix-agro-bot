@@ -1,0 +1,102 @@
+{
+  "command": {
+    "action": "scout",
+    "route": "centre",
+    "mode": "gazebo-live"
+  },
+  "telemetry": {
+    "status": "ok",
+    "robot_id": "AERIONIX-AGRO-01",
+    "source": "gazebo-live",
+    "route": "centre",
+    "gazebo_connected": true,
+    "localisation": "rtk-sim",
+    "timestamp": "2026-12-05T10:15:10.670291+00:00",
+    "summary": {
+      "rows_scanned": 2,
+      "total_ripe": 52,
+      "total_unripe": 58,
+      "total_uncertain": 4,
+      "estimated_harvest_kg": 6.76,
+      "mean_count_accuracy_pct": 77.8
+    },
+    "rows": [
+      {
+        "row": 1,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 2,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 26,
+        "unripe": 23,
+        "uncertain": 2,
+        "total_detected": 51,
+        "harvestable_kg": 3.38,
+        "ground_truth": {
+          "ripe": 24,
+          "unripe": 41
+        },
+        "count_accuracy_pct": 75.4
+      },
+      {
+        "row": 3,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 26,
+        "unripe": 35,
+        "uncertain": 2,
+        "total_detected": 63,
+        "harvestable_kg": 3.38,
+        "ground_truth": {
+          "ripe": 29,
+          "unripe": 47
+        },
+        "count_accuracy_pct": 80.3
+      },
+      {
+        "row": 4,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      }
+    ]
+  },
+  "ai": {
+    "status": "ok",
+    "served_model": "deepseek-v4-flash",
+    "advice": {
+      "priority_row": 3,
+      "harvest_urgency": "Within 48 Hours",
+      "estimated_crates_20kg": 0.34,
+      "summary_en": "Only rows 2 and 3 were scanned on this pass, giving 52 ripe and 58 unripe fruit with an estimated 6.76 kg harvestable — roughly 0.34 of a standard 20 kg crate. Row 3 is the priority: it carries the same 26 ripe fruit as row 2 but a higher camera count accuracy (80.3% vs 75.4%). Rows 1 and 4 were not scanned at all, so no harvest decision can be made for them until they are scouted.",
+      "summary_sn": "Mitsetse 2 ne3 chete ndiyo yakaongororwa parwendo urwu, tikawana michero 52 yakaibva uye 58 isati yaibva, zvinosvika 6.76 kg — ingangoita 0.34 yeboxi remakirogiramu makumi maviri (20 kg). Mutsara 3 ndiwo wekutanga kukohwa nekuti une michero 26 yakaibva sezvakaita mutsara 2, asi kururama kwekamera kwakanyanya (80.3% pane 75.4%). Mitsetse 1 ne4 haina kuongororwa, saka hapana sarudzo yekukohwa inogona kuitwa kusvika yaongororwa.",
+      "action_items_en": [
+        "Harvest rows 2 and 3 within 48 hours, picking the 52 ripe fruit detected and sorting any green or unripe fruit into separate crates.",
+        "Scout rows 1 and 4 first — they recorded zero camera passes, so they must be walked and scanned before any harvest plan includes them.",
+        "Pack into standard 20 kg Zimbabwean tomato crates (about 0.34 crate from this pass), keep crates shaded and off the ground, and grade for Mbare Musika or retail supply before transport."
+      ],
+      "action_items_sn": [
+        "Kohai mitsetse 2 ne3 mukati memaawa makumi mana nemasere (48), muchinonga michero 52 yakaibva uye muchipatsanisa michero yakasvibirira kana isati yaibva mumaboxi akasiyana.",
+        "Ongororai mitsetse 1 ne4 kutanga — haina kupasiswa nekamera, saka inofanira kufambwa nekuongororwa robhoti risati raiswa muhurongwa hwekukohwa.",
+        "Rongedzai mumaboxi emakirogiramu makumi maviri (20 kg) eZimbabwe, anenge 0.34 yeboxi parwendo urwu, chengetedzai mumaboxi munzvimbo ine mumvuri uye asiri pasi, uye patsanisai michero nenzira yekuMbare Musika kana kuti zvitoro."
+      ],
+      "safety_note": "Camera count accuracy averaged only 77.8% (75.4% on row 2, 80.3% on row 3) with 2 uncertain fruit per row from leaf occlusion and glare, so hand-verify counts before confirming crate numbers and handle fruit gently to avoid bruising."
+    }
+  }
+}

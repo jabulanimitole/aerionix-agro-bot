@@ -1,0 +1,102 @@
+{
+  "command": {
+    "action": "scout",
+    "route": "centre",
+    "mode": "gazebo-live"
+  },
+  "telemetry": {
+    "status": "ok",
+    "robot_id": "AERIONIX-AGRO-01",
+    "source": "gazebo-live",
+    "route": "centre",
+    "gazebo_connected": true,
+    "localisation": "rtk-sim",
+    "timestamp": "2026-12-05T07:04:29.183025+00:00",
+    "summary": {
+      "rows_scanned": 2,
+      "total_ripe": 52,
+      "total_unripe": 59,
+      "total_uncertain": 3,
+      "estimated_harvest_kg": 6.76,
+      "mean_count_accuracy_pct": 78.5
+    },
+    "rows": [
+      {
+        "row": 1,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 2,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 26,
+        "unripe": 23,
+        "uncertain": 2,
+        "total_detected": 51,
+        "harvestable_kg": 3.38,
+        "ground_truth": {
+          "ripe": 24,
+          "unripe": 41
+        },
+        "count_accuracy_pct": 75.4
+      },
+      {
+        "row": 3,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 26,
+        "unripe": 36,
+        "uncertain": 1,
+        "total_detected": 63,
+        "harvestable_kg": 3.38,
+        "ground_truth": {
+          "ripe": 29,
+          "unripe": 47
+        },
+        "count_accuracy_pct": 81.6
+      },
+      {
+        "row": 4,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      }
+    ]
+  },
+  "ai": {
+    "status": "ok",
+    "served_model": "deepseek-v4-flash",
+    "advice": {
+      "priority_row": 3,
+      "harvest_urgency": "Within 48 Hours",
+      "estimated_crates_20kg": 0.34,
+      "summary_en": "Rows 2 and 3 were scanned and together carry 52 ripe tomatoes, an estimated 6.76 kg — roughly 0.34 of a standard 20 kg crate. Camera count accuracy averaged only 78.5% (75.4% on row 2, 81.6% on row 3), so treat these numbers as a guide and confirm by hand. Rows 1 and 4 were not scanned at all and must be scouted before any harvest decision is made on them.",
+      "summary_sn": "Mitsetse 2 ne3 ndiyo yakaongororwa uye ine madomasi akaibva 52, anenge 6.76 kg — chikamu chidiki chekireti re20 kg. Kururama kwekamera kwaiva 78.5% chete, saka verengai nemavoko musati makohwa. Mitsetse 1 ne4 haina kuongororwa, saka inofanira kutanga yaongororwa nemunhu.",
+      "action_items_en": [
+        "Harvest row 3 first (26 ripe, best count accuracy at 81.6%), then row 2, picking only fully coloured fruit and leaving the green ones.",
+        "Hand-check the 3 uncertain detections (2 in row 2, 1 in row 3) for leaf occlusion and glare before picking, since the robot viewed only one side of each row.",
+        "Pack into clean standard 20 kg Zimbabwean tomato crates for Mbare Musika or retail supply, grade out blemished fruit, and keep crates off the soil."
+      ],
+      "action_items_sn": [
+        "Kohwai mutsetse 3 kutanga (madomasi 26 akaibva, kururama kwakanyanya pa81.6%), wozokohwa mutsetse 2 muchingotanha michero yakaibva zvizere uye muchisiya michero mitema.",
+        "Tarisa nemavoko michero 3 isina chokwadi (2 mumutsetse 2, 1 mumutsetse 3) nekuda kwemashizha akavharidzira uye chiedza, nekuti robhoti rakaona divi rimwe chete remutsetse.",
+        "Isai mumakireti akachena e20 kg emuZimbabwe ekutengesa kuMbare Musika; bvisai michero yakaora uye musaisa makireti pasi."
+      ],
+      "safety_note": "Counts came from a single camera pass on one side of each row at 78.5% mean accuracy, so verify uncertain and leaf-occluded fruit by hand and handle crates carefully to avoid bruising."
+    }
+  }
+}
