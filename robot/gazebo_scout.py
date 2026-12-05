@@ -212,6 +212,8 @@ class GazeboScoutNode(Node):
         self.bridge = CvBridge()
         self.lock = threading.Lock()
         self.frames = {"left": None, "right": None, "overview": None}
+        # last time someone was watching each stream; frames are only encoded for viewers
+        self.viewed = {"left": 0.0, "right": 0.0, "overview": 0.0}
         self.trackers = {"left": FruitTracker(), "right": FruitTracker()}
         self.ground_truth = load_ground_truth()
 
@@ -399,8 +401,13 @@ class GazeboScoutNode(Node):
                 if not last or math.hypot(last[0] - self.pose["x"], last[1] - self.pose["y"]) > 0.1:
                     self.trail.append((round(self.pose["x"], 2), round(self.pose["y"], 2)))
 
+    def watching(self, name):
+        return time.time() - self.viewed.get(name, 0.0) < 3.0
+
     def on_overview(self, msg):
         """Fixed Gazebo overview camera: shown on the dashboard with a small status overlay."""
+        if not self.watching("overview"):
+            return
         try:
             bgr = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
         except Exception:
@@ -418,6 +425,11 @@ class GazeboScoutNode(Node):
                 self.frames["overview"] = jpg.tobytes()
 
     def on_cam(self, msg, side):
+        with self.lock:
+            scanning = bool(self.current_scan()[side])
+        viewer = self.watching(side)
+        if not scanning and not viewer:
+            return                      # nobody watching and not counting: save the CPU
         try:
             bgr = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
         except Exception:
@@ -437,7 +449,9 @@ class GazeboScoutNode(Node):
                 tracker.reset()
                 tracker.update(dets, bgr.shape[1])
                 shown = {"ripe": 0, "unripe": 0}
-            vis = annotate(bgr, tracker, side, row, shown, pose)
+            vis = annotate(bgr, tracker, side, row, shown, pose) if viewer else None
+        if vis is None:
+            return
         ok, jpg = cv2.imencode(".jpg", vis, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
         if ok:
             with self.lock:

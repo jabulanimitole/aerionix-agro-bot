@@ -56,7 +56,7 @@ ros2 launch tomato_farm_sim sim.launch.py > "$LOG_DIR/gazebo.log" 2>&1 &
 SIM_PID=$!
 
 echo -n "[2/3] Waiting for the robot to come alive"
-for _ in $(seq 1 90); do
+for _ in $(seq 1 180); do
   if timeout 2 ros2 topic echo --once /odom > /dev/null 2>&1; then echo " ready."; break; fi
   echo -n "."
   sleep 1
@@ -67,7 +67,7 @@ cd "$APP_DIR" || exit 1
 python3 web/server.py > "$LOG_DIR/server.log" 2>&1 &
 SERVER_PID=$!
 sleep 3
-xdg-open "http://localhost:8000" > /dev/null 2>&1 || true
+[ "$PUBLIC" = 1 ] || xdg-open "http://localhost:8000" > /dev/null 2>&1 || true
 
 if [ "$PUBLIC" = 1 ]; then
   echo "[+] Opening a public link for judges..."

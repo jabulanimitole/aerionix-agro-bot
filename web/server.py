@@ -176,6 +176,7 @@ class AerionixHandler(SimpleHTTPRequestHandler):
             try:
                 while True:
                     with GZ_NODE.lock:
+                        GZ_NODE.viewed[side] = time.time()
                         frame = GZ_NODE.frames[side] or fallback
                     self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame + b"\r\n")
                     time.sleep(0.08)

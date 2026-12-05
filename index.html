@@ -159,20 +159,28 @@ const $ = id => document.getElementById(id);
 
 function withTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]); }
 
+async function readLiveFile() {
+  // raw file first (no hourly limit), GitHub API as a backup
+  try {
+    const r = await withTimeout(fetch(`https://raw.githubusercontent.com/${REPO}/live/live.json?t=${Date.now()}`), 8000);
+    if (r.ok) return await r.json();
+  } catch (e) {}
+  try {
+    const r = await withTimeout(fetch(`https://api.github.com/repos/${REPO}/contents/live.json?ref=live`), 8000);
+    if (r.ok) return JSON.parse(atob((await r.json()).content.replace(/\n/g, "")));
+  } catch (e) {}
+  return null;
+}
+
 async function checkLive() {
   let url = null;
-  try {
-    const r = await withTimeout(fetch(`https://api.github.com/repos/${REPO}/contents/live.json?ref=live`, { cache: "no-store" }), 8000);
-    if (r.ok) {
-      const j = JSON.parse(atob((await r.json()).content.replace(/\n/g, "")));
-      if (j.status === "online" && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url)) url = j.url;
-    }
-  } catch (e) {}
+  const j = await readLiveFile();
+  if (j && j.status === "online" && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url)) url = j.url;
   if (url) {
     try {
-      const p = await withTimeout(fetch(url + "/api/pose", { cache: "no-store" }), 8000);
-      const j = await p.json();
-      if (typeof j.x !== "number") url = null;
+      const p = await withTimeout(fetch(url + "/api/pose?t=" + Date.now()), 10000);
+      const pose = await p.json();
+      if (typeof pose.x !== "number") url = null;
     } catch (e) { url = null; }
   }
   if (url) {

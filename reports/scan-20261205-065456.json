@@ -1,0 +1,102 @@
+{
+  "command": {
+    "action": "scout",
+    "route": "centre",
+    "mode": "gazebo-live"
+  },
+  "telemetry": {
+    "status": "ok",
+    "robot_id": "AERIONIX-AGRO-01",
+    "source": "gazebo-live",
+    "route": "centre",
+    "gazebo_connected": true,
+    "localisation": "rtk-sim",
+    "timestamp": "2026-12-05T04:54:22.124046+00:00",
+    "summary": {
+      "rows_scanned": 2,
+      "total_ripe": 9,
+      "total_unripe": 10,
+      "total_uncertain": 0,
+      "estimated_harvest_kg": 1.17,
+      "mean_count_accuracy_pct": 13.4
+    },
+    "rows": [
+      {
+        "row": 1,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 2,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 4,
+        "unripe": 4,
+        "uncertain": 0,
+        "total_detected": 8,
+        "harvestable_kg": 0.52,
+        "ground_truth": {
+          "ripe": 24,
+          "unripe": 41
+        },
+        "count_accuracy_pct": 12.3
+      },
+      {
+        "row": 3,
+        "scanned": true,
+        "camera_passes": 1,
+        "sides_viewed": 1,
+        "ripe": 5,
+        "unripe": 6,
+        "uncertain": 0,
+        "total_detected": 11,
+        "harvestable_kg": 0.65,
+        "ground_truth": {
+          "ripe": 29,
+          "unripe": 47
+        },
+        "count_accuracy_pct": 14.5
+      },
+      {
+        "row": 4,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      }
+    ]
+  },
+  "ai": {
+    "status": "ok",
+    "served_model": "deepseek-v4-flash",
+    "advice": {
+      "priority_row": 3,
+      "harvest_urgency": "Immediate",
+      "estimated_crates_20kg": 0.06,
+      "summary_en": "Only rows 2 and 3 were scanned (one camera pass, one side each); rows 1 and 4 were not scanned and cannot be recommended for harvest until a person scouts them. The robot detected 9 ripe fruit totalling 1.17 kg, but camera count accuracy is very low (12.3% and 14.5%, mean 13.4%) and ground truth shows 53 ripe fruit, so treat the 0.06-crate estimate as a floor, not a plan. Row 3 is the priority (5 ripe, 0.65 kg), followed by row 2 (4 ripe, 0.52 kg).",
+      "summary_sn": "Mitsetse 2 na 3 ndiyo yakaongororwa chete (kamwe chete, nerutivi rumwe), uye mitsetse 1 na 4 haisati yaongororwa, saka haigoni kukurudzirwa kukohwewa kusvika vaongorori vaiona. Robhoti yakaona michero 9 yakaibva inorema 1.17 kg, asi huwandu hwechokwadi hunoratidza michero 53 yakaibva, saka fungidziro yemakrete 0.06 ingori yekutanga chete. Mutsara 3 ndiwo unoda kukohwewa kutanga, wozotevera mutsara 2.",
+      "action_items_en": [
+        "Harvest row 3 first (5 ripe detected, 0.65 kg), then row 2 (4 ripe, 0.52 kg), walking both sides of each row before picking since only one side was imaged.",
+        "Send a worker to scout rows 1 and 4 on foot before any harvest decision — they were not scanned, so no harvest can be advised for them.",
+        "Re-count ripe fruit by hand and pack into standard 20 kg Zimbabwean crates for Mbare Musika or retail supply, keeping crates shaded and fruit out of direct sun."
+      ],
+      "action_items_sn": [
+        "Kohwai mutsara 3 kutanga (michero 5 yakaibva, 0.65 kg), wozokohwa mutsara 2 (michero 4, 0.52 kg); tarisai mativi ose maviri emutsara usati watanha nekuti rimwe divi chete rakaonekwa.",
+        "Tumirai mushandi kunoongorora mitsetse 1 na 4 netsoka musati mafunga zvekukohwa — haisati yaongororwa, saka hapana chikohwo chinogona kukurudzirwa.",
+        "Verengai michero yakaibva nemaoko moisa mumakrete e20 kg eZimbabwe eMbare Musika kana zvekutengesa, muchengetedza makrete munzvimbo ine mumvuri."
+      ],
+      "safety_note": "Camera count accuracy is only 12.3–14.5% (mean 13.4%) from a single pass per row, so a person must verify ripe counts and handle fruit gently to avoid bruising before crates leave the field."
+    }
+  }
+}
