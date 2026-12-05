@@ -95,7 +95,7 @@
       </div>
       <div id="offlineBox" hidden>
         <h2>The robot computer is off right now.</h2>
-        <p>Ask for a live demo and our team gets an alert on their phones. We switch it on and this page will show the link, usually within a few minutes.</p>
+        <p>Ask for a live demo and the robot computer starts the simulation for you. This page shows the link as soon as it is ready, usually within one or two minutes.</p>
         <form id="reqForm">
           <label for="who" style="position:absolute;left:-9999px">Your name or organisation</label>
           <input id="who" maxlength="80" placeholder="Your name or organisation (optional)" />
@@ -200,7 +200,7 @@ $("reqForm").onsubmit = async (e) => {
     await fetch(ALERT_TOPIC, { method: "POST", body: `${who} asked for a live demo of Aerionix Agro-Bot. Start it with: ./start.sh --public`,
       headers: { "Title": "Live demo requested", "Priority": "urgent", "Tags": "tomato,robot" } });
     $("reqBtn").textContent = "Request sent";
-    $("reqMsg").textContent = "Our team has been alerted. Keep this page open; it checks every 30 seconds and the button to open the robot appears when it is online.";
+    $("reqMsg").textContent = "Request received. The robot is starting; keep this page open and the button to open it appears here when it is online (usually 1 to 2 minutes). Our team has been alerted too.";
   } catch (err) {
     $("reqBtn").disabled = false;
     $("reqMsg").textContent = "The request could not be sent. Check your connection and try again.";
