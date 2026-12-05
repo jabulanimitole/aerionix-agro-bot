@@ -108,6 +108,30 @@ def placeholder_jpg(label):
 
 WORLD_JSON = None
 
+# "Robot busy" lock: while a scan runs, only the visitor who started it can stop or restart it.
+# The lock is released when the scan ends, or if that visitor's page has been closed for 20 s.
+OWNER = {"id": None, "seen": 0.0}
+OWNER_LOCK = threading.Lock()
+
+
+def client_id(raw):
+    raw = str(raw or "")[:40]
+    return raw if raw.replace("-", "").isalnum() else ""
+
+
+def robot_busy_for(cid):
+    """True if the robot is scanning for someone else whose page is still open."""
+    with OWNER_LOCK:
+        with GZ_NODE.lock:
+            active = GZ_NODE.mission["active"]
+        fresh = time.time() - OWNER["seen"] < 20
+        return active and OWNER["id"] is not None and OWNER["id"] != cid and fresh
+
+
+def take_robot(cid):
+    with OWNER_LOCK:
+        OWNER["id"], OWNER["seen"] = cid or None, time.time()
+
 
 def world_json():
     """Plants, tomatoes and ridges read once from the Gazebo world file."""
@@ -157,12 +181,19 @@ class AerionixHandler(SimpleHTTPRequestHandler):
         if self.path.startswith("/api/world"):
             self.send_json(200, world_json())
         elif self.path.startswith("/api/pose"):
+            from urllib.parse import parse_qs, urlparse
+            cid = client_id(parse_qs(urlparse(self.path).query).get("c", [""])[0])
+            with OWNER_LOCK:
+                if cid and cid == OWNER["id"]:
+                    OWNER["seen"] = time.time()
+                mine = bool(cid) and cid == OWNER["id"]
+            busy = robot_busy_for(cid)
             with GZ_NODE.lock:
                 p = dict(GZ_NODE.pose)
                 m = GZ_NODE.mission
                 body = {"x": round(p["x"], 3), "y": round(p["y"], 3), "yaw": round(p["yaw"], 4), "v": round(p["v"], 3),
                         "active": m["active"], "status": m["status"], "leg": m["leg"],
-                        "scan": GZ_NODE.current_scan()}
+                        "scan": GZ_NODE.current_scan(), "mine": mine, "busy": busy}
             self.send_json(200, body)
         elif self.path.startswith("/api/gazebo/status"):
             self.send_json(200, GZ_NODE.get_snapshot())
@@ -173,13 +204,17 @@ class AerionixHandler(SimpleHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             fallback = placeholder_jpg(f"{side.upper()} CAMERA")
+            last, sent_at = None, 0.0
             try:
                 while True:
                     with GZ_NODE.lock:
                         GZ_NODE.viewed[side] = time.time()
                         frame = GZ_NODE.frames[side] or fallback
-                    self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame + b"\r\n")
-                    time.sleep(0.08)
+                    # send only new pictures (max 5/s); resend every 2 s so a closed page is noticed
+                    if frame is not last or time.time() - sent_at > 2.0:
+                        self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame + b"\r\n")
+                        last, sent_at = frame, time.time()
+                    time.sleep(0.2)
             except Exception:
                 pass
         else:
@@ -187,8 +222,12 @@ class AerionixHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         body = self.read_body()
-        if self.path == "/api/gazebo/start":
+        cid = client_id(body.get("client"))
+        if self.path in ("/api/gazebo/start", "/api/gazebo/reset", "/api/gazebo/stop") and robot_busy_for(cid):
+            self.send_json(409, {"status": "busy", "message": "Another visitor is running a scan. You can watch it live."})
+        elif self.path == "/api/gazebo/start":
             route = body.get("route", "full")
+            take_robot(cid)
             GZ_NODE.start_mission(route)
             self.send_json(200, {"status": "started", "route": route})
         elif self.path == "/api/gazebo/reset":

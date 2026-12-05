@@ -67,7 +67,8 @@
   .seg button[aria-pressed="true"] { background: var(--leaf); color: #fff; }
   .dock { padding: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .go { border: 0; background: var(--signal); color: #fff; padding: 11px 18px; border-radius: 8px; font-weight: 650; font-size: 15px; }
-  .go:disabled { opacity: .55; cursor: wait; }
+  .go:disabled { opacity: .55; cursor: not-allowed; }
+  .quiet:disabled, .seg button:disabled { opacity: .45; cursor: not-allowed; }
   .quiet { border: 1px solid var(--line); background: var(--paper); padding: 10px 14px; border-radius: 8px; font-size: 14px; }
   .quiet.stop { color: var(--ripe); border-color: rgba(201,55,44,.35); }
   .legend { margin-left: auto; padding: 9px 12px; font-size: 12.5px; color: var(--leaf-2); display: flex; gap: 14px; }
@@ -244,8 +245,8 @@
   <div class="wrap">
     <div class="sec-head"><h2 id="hFeeds">What the robot sees</h2><p>Live frames from the robot's two side cameras in Gazebo. Boxes are tomatoes found by colour; white boxes have been counted.</p></div>
     <div class="feeds">
-      <div class="feed"><figure><img src="/stream/left.mjpg" alt="Left camera with tomato detections" /><figcaption>Left camera</figcaption></figure></div>
-      <div class="feed"><figure><img src="/stream/right.mjpg" alt="Right camera with tomato detections" /><figcaption>Right camera</figcaption></figure></div>
+      <div class="feed"><figure><img data-src="/stream/left.mjpg" alt="Left camera with tomato detections" /><figcaption>Left camera</figcaption></figure></div>
+      <div class="feed"><figure><img data-src="/stream/right.mjpg" alt="Right camera with tomato detections" /><figcaption>Right camera</figcaption></figure></div>
     </div>
   </div>
 </section>
@@ -261,7 +262,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const $ = (id) => document.getElementById(id);
 const ROW_YS = [-2.1, -0.7, 0.7, 2.1];
-let route = "centre", lang = "en", aiData = null, wasActive = false, aiBusy = false, view = "follow";
+let route = "centre", lang = "en", aiData = null, wasActive = false, aiBusy = false, view = "follow", busy = false;
+const CLIENT = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).replace(/[^a-z0-9-]/gi, "").slice(0, 36);
 
 /* ---------------- 3D twin ---------------- */
 const canvas = $("twin");
@@ -433,7 +435,7 @@ function setDot(id, state) { $(id).className = state || ""; }
 
 async function pollPose() {
   try {
-    const p = await (await fetch("/api/pose", { cache: "no-store" })).json();
+    const p = await (await fetch("/api/pose?c=" + CLIENT, { cache: "no-store" })).json();
     target.x = p.x; target.y = p.y; target.yaw = p.yaw;
     scanSides = p.scan || { left: null, right: null };
     $("rSpeed").textContent = `${Math.abs(p.v).toFixed(2)} m/s`;
@@ -442,10 +444,14 @@ async function pollPose() {
     if (p.active && !wasActive) clearSeen();
     if (wasActive && !p.active && p.status === "Scan complete") analyse();
     wasActive = p.active;
+    busy = !!p.busy;
     $("btnStart").disabled = p.active;
-    $("btnStart").textContent = p.active ? "Scanning…" : "Start scan";
+    $("btnStart").textContent = busy ? "Robot busy" : (p.active ? "Scanning…" : "Start scan");
+    $("btnStop").disabled = busy; $("btnReset").disabled = busy;
+    document.querySelectorAll("[data-route]").forEach(b => b.disabled = p.active);
+    if (busy) $("mSub").textContent = "Scan in progress, started by another visitor. You are watching it live.";
   } catch (e) { setDot("dSim", "warn"); $("tSim").textContent = "Robot not reachable"; }
-  setTimeout(pollPose, 100);
+  setTimeout(pollPose, 150);
 }
 
 const TITLES = { "Scan complete": "Scan complete", "Standby": "Robot parked at the field entrance", "Robot reset to start": "Back at the field entrance", "Stopped by operator": "Stopped" };
@@ -458,7 +464,7 @@ async function pollStatus() {
     const locName = { "rtk-sim": "RTK-grade position", "gnss+odometry+imu": "GNSS + odometry", "odometry+imu": "Odometry + IMU", "wheel-odometry": "Wheel odometry" }[t.localisation] || "Position unknown";
     setDot("dLoc", t.localisation === "rtk-sim" || t.localisation === "gnss+odometry+imu" ? "ok" : "warn"); $("tLoc").textContent = locName;
     $("mTitle").textContent = m.active ? m.status : (TITLES[m.status] || m.status);
-    $("mSub").textContent = m.active ? `Driving the ${t.route === "full" ? "full field" : "centre aisle"} and counting tomatoes.` : (m.status === "Scan complete" ? "Counts and harvest plan are below." : "Choose a route and start a scan.");
+    if (!busy) $("mSub").textContent = m.active ? `Driving the ${t.route === "full" ? "full field" : "centre aisle"} and counting tomatoes.` : (m.status === "Scan complete" ? "Counts and harvest plan are below." : "Choose a route and start a scan.");
     $("prog").style.width = s.progress_pct + "%";
     if (s.route_points && s.route_points.length) {
       routeGeo.setFromPoints(s.route_points.map(p => g(p[0], p[1], .03))); routeLine.computeLineDistances();
@@ -499,10 +505,12 @@ document.querySelectorAll("[data-route]").forEach(b => b.onclick = () => {
 });
 $("btnStart").onclick = async () => {
   $("btnStart").disabled = true; clearSeen();
-  await fetch("/api/gazebo/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ route }) });
+  const r = await fetch("/api/gazebo/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ route, client: CLIENT }) });
+  if (r.status === 409) $("mSub").textContent = "Another visitor is running a scan. You can watch it live and start yours when it finishes.";
 };
-$("btnStop").onclick = () => fetch("/api/gazebo/stop", { method: "POST" });
-$("btnReset").onclick = async () => { await fetch("/api/gazebo/reset", { method: "POST" }); clearSeen(); };
+const post = (path) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client: CLIENT }) });
+$("btnStop").onclick = () => post("/api/gazebo/stop");
+$("btnReset").onclick = async () => { const r = await post("/api/gazebo/reset"); if (r.ok) clearSeen(); };
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
   lang = b.dataset.lang;
   document.querySelectorAll("[data-lang]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
@@ -538,6 +546,14 @@ function renderAI(d) {
   $("aiMeta").textContent = ok ? "Answered live by CAIMEx and checked against the expected format." : "CAIMEx could not be reached, so a rule-based backup answered from the same counts.";
   $("json").textContent = JSON.stringify({ command: d.command, telemetry: d.telemetry }, null, 2);
 }
+
+// start the camera feeds only when they are on screen (saves the robot's upload)
+const feedObs = new IntersectionObserver(entries => entries.forEach(e => {
+  const img = e.target;
+  if (e.isIntersecting && !img.src) img.src = img.dataset.src;
+  else if (!e.isIntersecting && img.src) img.removeAttribute("src");
+}), { rootMargin: "200px" });
+document.querySelectorAll("img[data-src]").forEach(img => feedObs.observe(img));
 
 await buildField();
 resize();
