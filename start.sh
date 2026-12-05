@@ -6,6 +6,16 @@
 #   ./start.sh              # full demo
 #   AGRI_WS=/path/to/agri_ws ./start.sh
 
+# Re-run this script in a clean environment so other ROS workspaces sourced in ~/.bashrc
+# (e.g. a PARC competition workspace) cannot interfere with the tomato-field launch.
+if [ -z "$AERIONIX_CLEAN_ENV" ]; then
+  exec env -i HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" SHELL=/bin/bash LANG="${LANG:-C.UTF-8}" \
+    DISPLAY="$DISPLAY" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+    XDG_SESSION_TYPE="$XDG_SESSION_TYPE" DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" \
+    PATH=/usr/local/bin:/usr/bin:/bin AGRI_WS="$AGRI_WS" AERIONIX_CLEAN_ENV=1 \
+    bash "$0" "$@"
+fi
+
 AGRI_WS="${AGRI_WS:-$HOME/Downloads/agri_ws}"
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 LOG_DIR="$APP_DIR/logs"

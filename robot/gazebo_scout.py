@@ -211,7 +211,7 @@ class GazeboScoutNode(Node):
         super().__init__("aerionix_gazebo_scout")
         self.bridge = CvBridge()
         self.lock = threading.Lock()
-        self.frames = {"left": None, "right": None}
+        self.frames = {"left": None, "right": None, "overview": None}
         self.trackers = {"left": FruitTracker(), "right": FruitTracker()}
         self.ground_truth = load_ground_truth()
 
@@ -243,6 +243,7 @@ class GazeboScoutNode(Node):
         self.create_subscription(NavSatFix, "/gps/fix", self.on_gps, 10)
         self.create_subscription(Image, "/left_camera/image_raw", lambda m: self.on_cam(m, "left"), 2)
         self.create_subscription(Image, "/right_camera/image_raw", lambda m: self.on_cam(m, "right"), 2)
+        self.create_subscription(Image, "/overview_camera/image", self.on_overview, 2)
         self.create_timer(0.05, self.control_loop)
         self.truth_t = 0.0
         threading.Thread(target=self.gz_pose_reader, daemon=True).start()
@@ -398,6 +399,24 @@ class GazeboScoutNode(Node):
                 if not last or math.hypot(last[0] - self.pose["x"], last[1] - self.pose["y"]) > 0.1:
                     self.trail.append((round(self.pose["x"], 2), round(self.pose["y"], 2)))
 
+    def on_overview(self, msg):
+        """Fixed Gazebo overview camera: shown on the dashboard with a small status overlay."""
+        try:
+            bgr = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
+        except Exception:
+            return
+        with self.lock:
+            status = self.mission["status"]
+            x, y = self.pose["x"], self.pose["y"]
+        vis = bgr.copy()
+        cv2.rectangle(vis, (0, 0), (vis.shape[1], 26), (42, 23, 15), -1)
+        cv2.putText(vis, f"GAZEBO LIVE | {status} | x {x:.2f} m  y {y:.2f} m", (8, 18),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (248, 189, 56), 1, cv2.LINE_AA)
+        ok, jpg = cv2.imencode(".jpg", vis, [int(cv2.IMWRITE_JPEG_QUALITY), 70])
+        if ok:
+            with self.lock:
+                self.frames["overview"] = jpg.tobytes()
+
     def on_cam(self, msg, side):
         try:
             bgr = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
@@ -419,7 +438,7 @@ class GazeboScoutNode(Node):
                 tracker.update(dets, bgr.shape[1])
                 shown = {"ripe": 0, "unripe": 0}
             vis = annotate(bgr, tracker, side, row, shown, pose)
-        ok, jpg = cv2.imencode(".jpg", vis, [int(cv2.IMWRITE_JPEG_QUALITY), 70])
+        ok, jpg = cv2.imencode(".jpg", vis, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
         if ok:
             with self.lock:
                 self.frames[side] = jpg.tobytes()

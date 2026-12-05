@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from robot.gazebo_scout import GazeboScoutNode  # noqa: E402
 from robot.scout_robot import execute_command    # noqa: E402
+from robot.world_model import find_world_file, load_world  # noqa: E402
 from web.caimex_client import analyze_telemetry  # noqa: E402
 
 STATIC_DIR = os.path.join(ROOT, "web", "static")
@@ -33,6 +34,16 @@ os.makedirs(REPORTS_DIR, exist_ok=True)
 
 WORLD = os.environ.get("GZ_WORLD", "tomato_field")
 BRIDGE = None
+
+
+def start_overview_bridge():
+    """Bridge the Gazebo overview camera into ROS 2 so the dashboard can show the simulation."""
+    global BRIDGE
+    try:
+        BRIDGE = subprocess.Popen(["ros2", "run", "ros_gz_image", "image_bridge", "/overview_camera/image"],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as exc:
+        print(f"[warn] overview camera bridge not started: {exc}")
 
 
 def start_pose_bridge():
@@ -65,6 +76,7 @@ def reset_robot():
     return ok
 
 
+start_overview_bridge()
 rclpy.init()
 GZ_NODE = GazeboScoutNode()
 threading.Thread(target=rclpy.spin, args=(GZ_NODE,), daemon=True).start()
@@ -94,13 +106,29 @@ def placeholder_jpg(label):
     return jpg.tobytes()
 
 
+WORLD_JSON = None
+
+
+def world_json():
+    """Plants, tomatoes and ridges read once from the Gazebo world file."""
+    global WORLD_JSON
+    if WORLD_JSON is None:
+        path = find_world_file()
+        try:
+            WORLD_JSON = load_world(path) if path else {"ridges": [], "plants": []}
+        except Exception as exc:
+            print(f"[warn] could not read world file: {exc}")
+            WORLD_JSON = {"ridges": [], "plants": []}
+    return WORLD_JSON
+
+
 class AerionixHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=STATIC_DIR, **kwargs)
 
     def log_message(self, fmt, *args):
         # keep the terminal readable: hide the twice-a-second status polls
-        if "/api/gazebo/status" in (args[0] if args else ""):
+        if any(k in (args[0] if args else "") for k in ("/api/gazebo/status", "/api/pose")):
             return
         super().log_message(fmt, *args)
 
@@ -123,10 +151,20 @@ class AerionixHandler(SimpleHTTPRequestHandler):
             return {}
 
     def do_GET(self):
-        if self.path.startswith("/api/gazebo/status"):
+        if self.path.startswith("/api/world"):
+            self.send_json(200, world_json())
+        elif self.path.startswith("/api/pose"):
+            with GZ_NODE.lock:
+                p = dict(GZ_NODE.pose)
+                m = GZ_NODE.mission
+                body = {"x": round(p["x"], 3), "y": round(p["y"], 3), "yaw": round(p["yaw"], 4), "v": round(p["v"], 3),
+                        "active": m["active"], "status": m["status"], "leg": m["leg"],
+                        "scan": GZ_NODE.current_scan()}
+            self.send_json(200, body)
+        elif self.path.startswith("/api/gazebo/status"):
             self.send_json(200, GZ_NODE.get_snapshot())
-        elif self.path.startswith("/stream/left.mjpg") or self.path.startswith("/stream/right.mjpg"):
-            side = "left" if "left" in self.path else "right"
+        elif self.path.split("?")[0] in ("/stream/left.mjpg", "/stream/right.mjpg", "/stream/overview.mjpg"):
+            side = self.path.split("?")[0].split("/")[-1].split(".")[0]
             self.send_response(200)
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
             self.send_header("Cache-Control", "no-store")

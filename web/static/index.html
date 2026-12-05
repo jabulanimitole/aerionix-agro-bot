@@ -3,294 +3,547 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Aerionix Agro-Bot | Autonomous Tomato Scouting</title>
+<title>Aerionix Agro-Bot — live tomato scouting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0b1220; --panel: #111a2c; --panel2: #0e1626; --line: #22304a; --text: #e6edf7;
-    --muted: #8a9ab5; --green: #2fbf71; --red: #e5484d; --amber: #f2a93b; --blue: #4aa3ff;
+    --mist: #eef2ec;      /* page */
+    --paper: #f8faf6;     /* raised surfaces */
+    --leaf: #17301f;      /* text, structure */
+    --leaf-2: #4d6455;    /* secondary text */
+    --line: #d3dccf;
+    --soil: #6e4e36;
+    --soil-dark: #2b2019; /* sensor band */
+    --ripe: #c9372c;
+    --unripe: #8db33a;
+    --signal: #2c6e91;    /* robot, AI, actions */
+    --warn: #b7791f;
+    --r: 10px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 1320px; margin: 0 auto; padding: 18px 20px 40px; }
-  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .logo { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #2fbf71, #1d7a4a); display: grid; place-items: center; font-weight: 800; color: #04150b; font-size: 18px; }
-  .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: .2px; }
-  .brand p { color: var(--muted); font-size: 12.5px; }
-  .status { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #55627a; }
-  .dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
-  .dot.warn { background: var(--amber); }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 14px; }
-  button { cursor: pointer; border: 1px solid transparent; border-radius: 8px; padding: 9px 14px; font: 600 13px system-ui, sans-serif; color: var(--text); background: #1b2740; }
-  button:hover { filter: brightness(1.15); }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  .b-go { background: var(--green); color: #04150b; }
-  .b-stop { background: var(--red); color: #fff; }
-  .b-ai { background: #1f3b66; border-color: #2c5591; }
-  .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
-  input[type=text] { flex: 1; min-width: 220px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: 9px 12px; font-size: 13px; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .seg button { border-radius: 0; background: var(--panel2); color: var(--muted); padding: 9px 12px; }
-  .seg button.on { background: #24406b; color: #fff; }
-  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
-  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .kpi .v { font-size: 24px; font-weight: 700; }
-  .kpi .l { color: var(--muted); font-size: 12px; }
-  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .cams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .cam { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #000; aspect-ratio: 4/3; }
-  .cam img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .cam span { position: absolute; left: 8px; bottom: 8px; font-size: 11px; background: rgba(0,0,0,.6); padding: 2px 7px; border-radius: 4px; }
-  canvas { width: 100%; display: block; border-radius: 8px; background: #0a1422; border: 1px solid var(--line); }
-  .telem { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font: 12px ui-monospace, Menlo, monospace; color: var(--muted); margin-top: 8px; }
-  .progress { height: 6px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
-  .progress div { height: 100%; width: 0; background: var(--green); transition: width .4s; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; }
-  td.n { font-variant-numeric: tabular-nums; }
-  .pill { padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-  .p-r { background: rgba(229,72,77,.15); color: #ff8c8f; }
-  .p-u { background: rgba(47,191,113,.15); color: #7fe0aa; }
-  .p-q { background: rgba(242,169,59,.15); color: #ffc56e; }
-  .muted { color: var(--muted); }
-  .ai-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .ai-head strong { font-size: 16px; }
-  .urg { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #2a2f3d; }
-  .urg.Immediate { background: rgba(229,72,77,.2); color: #ff8c8f; }
-  .urg.Within { background: rgba(242,169,59,.2); color: #ffc56e; }
-  .urg.Monitor { background: rgba(74,163,255,.2); color: #8cc4ff; }
-  .summary { background: var(--panel2); border-left: 3px solid var(--green); padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; }
-  ol.actions { margin: 6px 0 0 18px; }
-  ol.actions li { margin-bottom: 5px; }
-  .safety { margin-top: 10px; background: rgba(242,169,59,.08); border: 1px solid rgba(242,169,59,.35); color: #ffd48a; border-radius: 8px; padding: 9px 11px; font-size: 13px; }
-  .meta { color: var(--muted); font-size: 11.5px; margin-top: 8px; }
-  pre { background: #070d18; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 11.5px; max-height: 220px; overflow: auto; color: #b8c6dc; }
-  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -2px; margin-right: 6px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 10px; }
-  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--mist); color: var(--leaf); font: 400 15px/1.55 "Archivo", system-ui, sans-serif; font-variation-settings: "wdth" 100; }
+  .num { font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-variation-settings: "wdth" 125; font-weight: 750; letter-spacing: -0.01em; line-height: 1.1; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 24px; }
+
+  /* header */
+  header.top { display: flex; align-items: center; gap: 20px; padding: 18px 0 14px; flex-wrap: wrap; }
+  .mark { display: flex; align-items: baseline; gap: 10px; }
+  .mark h1 { font-size: 22px; }
+  .mark h1 b { font-weight: 800; }
+  .mark span { color: var(--leaf-2); font-size: 14px; }
+  .conn { margin-left: auto; display: flex; gap: 18px; font-size: 13.5px; color: var(--leaf-2); flex-wrap: wrap; }
+  .conn i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #9aa79d; margin-right: 6px; vertical-align: 1px; }
+  .conn i.ok { background: #3a9a5b; box-shadow: 0 0 0 3px rgba(58,154,91,.18); }
+  .conn i.warn { background: var(--warn); }
+
+  /* hero twin */
+  .stage { position: relative; height: min(64vh, 640px); min-height: 420px; border-radius: 14px; overflow: hidden; background: linear-gradient(#cfe1ea, #e7eee6 70%); }
+  #twin, #gzcam { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #gzcam { object-fit: contain; background: #1c1a17; display: none; }
+  .stage.cam #gzcam { display: block; }
+  .stage.cam #twin { visibility: hidden; }
+  .hud { position: absolute; pointer-events: none; }
+  .hud > * { pointer-events: auto; }
+  .hud.tl { top: 16px; left: 16px; }
+  .hud.tr { top: 16px; right: 16px; display: flex; gap: 8px; }
+  .hud.bl { left: 16px; bottom: 16px; right: 16px; display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .glass { background: rgba(248,250,246,.9); backdrop-filter: blur(6px); border: 1px solid rgba(23,48,31,.12); border-radius: var(--r); }
+  .mission { padding: 12px 14px; min-width: 250px; }
+  .mission h2 { font-size: 15px; margin-bottom: 2px; }
+  .mission p { color: var(--leaf-2); font-size: 13px; }
+  .bar { height: 5px; background: var(--line); border-radius: 9px; margin-top: 10px; overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: var(--signal); transition: width .5s; }
+  .readout { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 18px; margin-top: 10px; font-size: 13px; color: var(--leaf-2); }
+  .readout b { display: block; color: var(--leaf); font-size: 16px; font-weight: 650; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 7px 12px; border-radius: 7px; font-size: 13.5px; color: var(--leaf-2); }
+  .seg button[aria-pressed="true"] { background: var(--leaf); color: #fff; }
+  .dock { padding: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .go { border: 0; background: var(--signal); color: #fff; padding: 11px 18px; border-radius: 8px; font-weight: 650; font-size: 15px; }
+  .go:disabled { opacity: .55; cursor: wait; }
+  .quiet { border: 1px solid var(--line); background: var(--paper); padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+  .quiet.stop { color: var(--ripe); border-color: rgba(201,55,44,.35); }
+  .legend { margin-left: auto; padding: 9px 12px; font-size: 12.5px; color: var(--leaf-2); display: flex; gap: 14px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+
+  /* figures under the stage */
+  .figures { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); margin: 22px 0 8px; }
+  .fig { padding: 6px 0 16px; }
+  .fig + .fig { padding-left: 20px; border-left: 1px solid var(--line); }
+  .fig b { display: block; font-size: 34px; line-height: 1; font-weight: 700; font-variation-settings: "wdth" 115; }
+  .fig span { font-size: 13px; color: var(--leaf-2); }
+
+  /* main two-column */
+  .main { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; padding: 26px 0 36px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 20px; }
+  .sec-head p { font-size: 13px; color: var(--leaf-2); }
+
+  .row { display: grid; grid-template-columns: 70px 1fr 92px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .row h3 { font-size: 15px; }
+  .row h3 small { display: block; font: 400 12px "Archivo", system-ui, sans-serif; color: var(--leaf-2); font-variation-settings: "wdth" 100; }
+  .ridge { position: relative; }
+  .track { height: 14px; border-radius: 4px; background: #e3e8df; display: flex; overflow: hidden; }
+  .track + .track { margin-top: 5px; height: 8px; opacity: .55; }
+  .track .r { background: var(--ripe); }
+  .track .u { background: var(--unripe); }
+  .track div { transition: width .6s; }
+  .ridge-cap { font-size: 12px; color: var(--leaf-2); margin-top: 5px; }
+  .acc { text-align: right; }
+  .acc b { font-size: 22px; font-weight: 700; display: block; line-height: 1; }
+  .acc span { font-size: 12px; color: var(--leaf-2); }
+  .row.off { opacity: .5; }
+
+  .plan { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .ask { display: flex; gap: 8px; margin-bottom: 16px; }
+  .ask input { flex: 1; min-width: 0; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .ask button { border: 0; background: var(--leaf); color: #fff; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 14px; }
+  .plan-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .plan h3 { font-size: 22px; margin-bottom: 8px; }
+  .urg { font-size: 13px; font-weight: 650; padding: 4px 10px; border-radius: 99px; background: #e3e8df; white-space: nowrap; }
+  .urg.Immediate { background: rgba(201,55,44,.12); color: var(--ripe); }
+  .urg.Within { background: rgba(183,121,31,.14); color: var(--warn); }
+  .urg.Monitor { background: rgba(44,110,145,.12); color: var(--signal); }
+  .plan .summary { font-size: 15px; line-height: 1.6; max-width: 62ch; }
+  .plan ol { margin: 14px 0 0 20px; }
+  .plan li { margin-bottom: 6px; }
+  .safety { margin-top: 14px; padding: 10px 12px; border-left: 3px solid var(--warn); background: rgba(183,121,31,.07); font-size: 13.5px; }
+  .meta { margin-top: 12px; font-size: 12.5px; color: var(--leaf-2); }
+  .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid var(--line); border-top-color: var(--signal); border-radius: 50%; animation: s 1s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+
+  /* sensor band */
+  .band { background: var(--soil-dark); color: #efe7df; padding: 34px 0 38px; }
+  .band .sec-head p { color: #b8a99b; }
+  .feeds { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .feed figure { margin: 0; }
+  .feed img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: #000; border-radius: 8px; display: block; }
+  .feed figcaption { font-size: 13px; color: #b8a99b; margin-top: 8px; }
+
+  details.contract { padding: 26px 0 50px; }
+  details.contract summary { cursor: pointer; font-weight: 650; }
+  details.contract pre { margin-top: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; max-height: 360px; overflow: auto; }
+  footer { border-top: 1px solid var(--line); padding: 18px 0 40px; font-size: 13px; color: var(--leaf-2); }
+
+  @media (max-width: 1000px) {
+    .main { grid-template-columns: 1fr; }
+    .figures { grid-template-columns: repeat(2, 1fr); }
+    .fig + .fig { padding-left: 0; border-left: 0; }
+    .legend { display: none; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px; }
+    .feeds { grid-template-columns: 1fr; }
+    .hud.tr { display: none; }
+    .mission { min-width: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bar div, .track div { transition: none; } .spin { animation: none; } }
 </style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="brand">
-      <div class="logo">A</div>
-      <div>
-        <h1>Aerionix Agro-Bot &middot; Autonomous Tomato Scouting</h1>
-        <p>Aerionix Robotics Pvt Ltd, Harare &middot; ROS 2 Jazzy &middot; Gazebo &middot; OpenCV &middot; CAIMEx AI</p>
-      </div>
-    </div>
-    <div class="status">
-      <span class="chip"><span class="dot" id="dGz"></span><span id="tGz">Gazebo: connecting</span></span>
-      <span class="chip"><span class="dot" id="dHd"></span><span id="tHd">Localisation: --</span></span>
-      <span class="chip"><span class="dot" id="dAi"></span><span id="tAi">CAIMEx: idle</span></span>
+  <header class="top">
+    <div class="mark"><h1><b>Aerionix</b> Agro-Bot</h1><span>Autonomous tomato scouting, Aerionix Robotics, Harare</span></div>
+    <div class="conn" aria-live="polite">
+      <span><i id="dSim"></i><span id="tSim">Connecting to the robot</span></span>
+      <span><i id="dLoc"></i><span id="tLoc">Position unknown</span></span>
+      <span><i id="dAi"></i><span id="tAi">CAIMEx ready</span></span>
     </div>
   </header>
 
-  <div class="toolbar">
-    <div class="seg" id="routeSeg">
-      <button data-route="full" class="on">Full field (4 rows)</button>
-      <button data-route="centre">Centre aisle (rows 2-3)</button>
+  <section class="stage" id="stage" aria-label="Live 3D view of the robot in the tomato field">
+    <canvas id="twin"></canvas>
+    <img id="gzcam" alt="Gazebo overview camera" />
+    <div class="hud tl glass mission">
+      <h2 id="mTitle">Robot parked at the field entrance</h2>
+      <p id="mSub">Choose a route and start a scan.</p>
+      <div class="bar"><div id="prog"></div></div>
+      <div class="readout num">
+        <div>Speed<b id="rSpeed">0.00 m/s</b></div>
+        <div>Position<b id="rPos">x −1.50, y 0.00</b></div>
+        <div>Heading<b id="rYaw">0°</b></div>
+      </div>
     </div>
-    <button class="b-go" id="btnStart">&#9654; Start autonomous scan</button>
-    <button class="b-stop" id="btnStop">&#9632; Stop robot</button>
-    <button id="btnReset">&#8634; Reset to start</button>
-    <span class="sep"></span>
-    <input type="text" id="question" placeholder="Ask the AI agronomist, e.g. Which row should we pick first for Mbare Musika?" />
-    <button class="b-ai" id="btnAi">Analyse with CAIMEx</button>
-    <div class="seg" id="langSeg">
-      <button data-lang="en" class="on">English</button>
-      <button data-lang="sn">ChiShona</button>
+    <div class="hud tr">
+      <div class="glass seg" role="group" aria-label="View">
+        <button aria-pressed="true" data-view="follow">Follow robot</button>
+        <button aria-pressed="false" data-view="field">Whole field</button>
+        <button aria-pressed="false" data-view="cam">Gazebo camera</button>
+      </div>
     </div>
-  </div>
-
-  <div class="kpis">
-    <div class="kpi"><div class="v" style="color:var(--red)" id="kRipe">0</div><div class="l">Ripe tomatoes counted</div></div>
-    <div class="kpi"><div class="v" style="color:var(--green)" id="kUnripe">0</div><div class="l">Unripe tomatoes counted</div></div>
-    <div class="kpi"><div class="v" style="color:var(--blue)" id="kKg">0.0 kg</div><div class="l">Harvestable now (est.)</div></div>
-    <div class="kpi"><div class="v" style="color:var(--amber)" id="kCrates">--</div><div class="l">20 kg crates (AI)</div></div>
-    <div class="kpi"><div class="v" id="kAcc">--</div><div class="l">Count accuracy vs ground truth</div></div>
-  </div>
-
-  <div class="grid">
-    <div>
-      <div class="card">
-        <h2><span>Live robot cameras &middot; OpenCV ripeness detection</span><span id="mStatus" class="muted">Standby</span></h2>
-        <div class="cams">
-          <div class="cam"><img src="/stream/left.mjpg" alt="Left camera with detections" /><span>Left camera</span></div>
-          <div class="cam"><img src="/stream/right.mjpg" alt="Right camera with detections" /><span>Right camera</span></div>
+    <div class="hud bl">
+      <div class="glass dock">
+        <div class="seg" role="group" aria-label="Route">
+          <button aria-pressed="false" data-route="full">Full field, 4 rows</button>
+          <button aria-pressed="true" data-route="centre">Centre aisle, rows 2 and 3</button>
         </div>
-        <div class="progress"><div id="prog"></div></div>
+        <button class="go" id="btnStart">Start scan</button>
+        <button class="quiet stop" id="btnStop">Stop</button>
+        <button class="quiet" id="btnReset">Return to start</button>
       </div>
-      <div class="card">
-        <h2><span>Field map &middot; live position</span><span class="muted" id="legTxt">--</span></h2>
-        <canvas id="map" width="760" height="300"></canvas>
-        <div class="telem"><span id="tPos">x -- m &nbsp; y -- m</span><span id="tYaw">heading --&deg;</span><span id="tVel">speed -- m/s</span></div>
-      </div>
-      <div class="card">
-        <h2><span>Per-row results</span><span class="muted">simulator ground truth shown for validation</span></h2>
-        <table>
-          <thead><tr><th>Row</th><th>Ripe</th><th>Unripe</th><th>Uncertain</th><th>Yield</th><th>Ground truth (R / U)</th><th>Accuracy</th><th>Status</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
+      <div class="glass legend" aria-hidden="true">
+        <span><i style="background:var(--ripe)"></i>Ripe</span>
+        <span><i style="background:var(--unripe)"></i>Unripe</span>
+        <span><i style="background:#ff8a7e;box-shadow:0 0 0 2px #fff"></i>Brighter: seen by the cameras</span>
       </div>
     </div>
+  </section>
 
-    <div>
-      <div class="card">
-        <h2><span>CAIMEx AI agronomist</span><span class="urg" id="urg">--</span></h2>
-        <div class="ai-head"><strong id="prio">Run a scan, then analyse</strong></div>
-        <div class="summary" id="summary">The robot counts ripe and unripe tomatoes row by row. CAIMEx then turns the counts into a harvest plan for the farm manager (English) and field workers (ChiShona).</div>
-        <strong style="font-size:13px">Recommended actions</strong>
-        <ol class="actions" id="actions"></ol>
-        <div class="safety" id="safety">Safety: the AI only uses measured counts, flags uncertain rows for a human check, and never recommends restricted chemicals.</div>
-        <div class="meta" id="aiMeta"></div>
-      </div>
-      <div class="card">
-        <h2><span>Robot &harr; AI data contract</span><span class="muted">JSON sent to CAIMEx</span></h2>
-        <pre id="json">{}</pre>
-      </div>
-    </div>
+  <div class="figures num">
+    <div class="fig"><b id="kRipe" style="color:var(--ripe)">0</b><span>ripe tomatoes counted</span></div>
+    <div class="fig"><b id="kUnripe" style="color:#6c8f22">0</b><span>unripe tomatoes counted</span></div>
+    <div class="fig"><b id="kKg">0.0</b><span>kg ready to pick (est.)</span></div>
+    <div class="fig"><b id="kCrates">–</b><span>20 kg crates to bring</span></div>
+    <div class="fig"><b id="kAcc">–</b><span>count accuracy vs. true field</span></div>
   </div>
-  <footer>Aerionix Agro-Bot prototype &middot; Econet E-Novate Hackathon 2026 &middot; SME category</footer>
+
+  <div class="main">
+    <section aria-labelledby="hRows">
+      <div class="sec-head"><h2 id="hRows">Rows</h2><p>Top bar: counted by the robot. Thin bar: actually in the field.</p></div>
+      <div id="rows"></div>
+    </section>
+
+    <section aria-labelledby="hPlan">
+      <div class="sec-head"><h2 id="hPlan">Harvest plan</h2>
+        <div class="seg glass" role="group" aria-label="Language">
+          <button aria-pressed="true" data-lang="en">English</button>
+          <button aria-pressed="false" data-lang="sn">ChiShona</button>
+        </div>
+      </div>
+      <div class="plan">
+        <form class="ask" id="askForm">
+          <label for="q" class="sr" style="position:absolute;left:-9999px">Question for the AI agronomist</label>
+          <input id="q" placeholder="Ask about this scan, e.g. which row to pick for Mbare Musika?" />
+          <button type="submit" id="btnAsk">Ask CAIMEx</button>
+        </form>
+        <div class="plan-head"><h3 id="prio">Waiting for a scan</h3><span class="urg" id="urg" hidden></span></div>
+        <p class="summary" id="summary">When the robot finishes a scan, CAIMEx turns its tomato counts into a harvest plan: which row to pick first, how many crates to bring, and what the field team should do. Workers get the same plan in ChiShona.</p>
+        <ol id="actions"></ol>
+        <div class="safety" id="safety" hidden></div>
+        <p class="meta" id="aiMeta"></p>
+      </div>
+    </section>
+  </div>
 </div>
 
-<script>
+<section class="band" aria-labelledby="hFeeds">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="hFeeds">What the robot sees</h2><p>Live frames from the robot's two side cameras in Gazebo. Boxes are tomatoes found by colour; white boxes have been counted.</p></div>
+    <div class="feeds">
+      <div class="feed"><figure><img src="/stream/left.mjpg" alt="Left camera with tomato detections" /><figcaption>Left camera</figcaption></figure></div>
+      <div class="feed"><figure><img src="/stream/right.mjpg" alt="Right camera with tomato detections" /><figcaption>Right camera</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <details class="contract"><summary>Data sent to CAIMEx</summary><pre id="json">Run a scan to see the exact JSON the robot sends to the AI.</pre></details>
+</div>
+<footer><div class="wrap">Aerionix Agro-Bot prototype, built for the Econet E-Novate Hackathon 2026 (SME). ROS 2 Jazzy, Gazebo, OpenCV and CAIMEx. The 3D view is drawn from the Gazebo world file and moves with the robot's real position.</div></footer>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
 const $ = (id) => document.getElementById(id);
-let route = "full", lang = "en", aiData = null, lastSnap = null, wasActive = false, aiBusy = false;
+const ROW_YS = [-2.1, -0.7, 0.7, 2.1];
+let route = "centre", lang = "en", aiData = null, wasActive = false, aiBusy = false, view = "follow";
 
-document.querySelectorAll("#routeSeg button").forEach(b => b.onclick = () => {
-  route = b.dataset.route;
-  document.querySelectorAll("#routeSeg button").forEach(x => x.classList.toggle("on", x === b));
-});
-document.querySelectorAll("#langSeg button").forEach(b => b.onclick = () => {
-  lang = b.dataset.lang;
-  document.querySelectorAll("#langSeg button").forEach(x => x.classList.toggle("on", x === b));
-  if (aiData) renderAI(aiData);
-});
+/* ---------------- 3D twin ---------------- */
+const canvas = $("twin");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#d9e7ee");
+scene.fog = new THREE.Fog("#d9e7ee", 18, 45);
+const camera = new THREE.PerspectiveCamera(42, 2, 0.05, 200);
+camera.position.set(-5.5, 3.6, 3.5);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.minDistance = 1.5; controls.maxDistance = 22;
+controls.target.set(3, 0, 0);
+controls.addEventListener("start", () => { if (view === "follow") setView("free"); });
 
-$("btnStart").onclick = async () => {
-  $("btnStart").disabled = true;
-  try { await fetch("/api/gazebo/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ route }) }); }
-  finally { setTimeout(() => $("btnStart").disabled = false, 1500); }
-};
-$("btnStop").onclick = () => fetch("/api/gazebo/stop", { method: "POST" });
-$("btnReset").onclick = () => fetch("/api/gazebo/reset", { method: "POST" });
-$("btnAi").onclick = () => analyse();
+// Gazebo (x, y, z up) -> three (x, z, -y)
+const g = (x, y, z = 0) => new THREE.Vector3(x, z, -y);
 
-function setChip(dot, txt, state, label) { $(dot).className = "dot " + (state || ""); $(txt).textContent = label; }
+scene.add(new THREE.HemisphereLight("#f4f8ff", "#6e4e36", 0.85));
+const sun = new THREE.DirectionalLight("#fff6e8", 1.6);
+sun.position.set(-6, 10, 4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 });
+sun.target.position.set(3, 0, 0);
+scene.add(sun, sun.target);
 
-async function analyse() {
-  if (aiBusy) return;
-  aiBusy = true;
-  $("btnAi").disabled = true;
-  setChip("dAi", "tAi", "warn", "CAIMEx: thinking...");
-  $("summary").innerHTML = '<span class="spinner"></span>Sending the scan results to CAIMEx...';
+// soil with a little grain
+function soilTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const x = c.getContext("2d"); x.fillStyle = "#8a6a4d"; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const s = Math.random() * 2 + .5; x.fillStyle = `rgba(${60 + Math.random()*60},${40 + Math.random()*40},${25 + Math.random()*30},${Math.random()*.35})`; x.fillRect(Math.random()*256, Math.random()*256, s, s); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(24, 24); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ map: soilTexture(), roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const fruitData = [];        // {pos, ripe, row, side}
+let ripeMesh, unripeMesh, seen = new Set();
+const COL = { ripe: new THREE.Color("#b3302a"), unripe: new THREE.Color("#7d9f33"), seenRipe: new THREE.Color("#ff7a6c"), seenUnripe: new THREE.Color("#d8ff7a") };
+
+async function buildField() {
+  let w;
+  try { w = await (await fetch("/api/world")).json(); } catch (e) { w = { ridges: [], plants: [] }; }
+  w.ridges.forEach(r => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(r.sx, r.sz, r.sy), new THREE.MeshStandardMaterial({ color: "#5a3e2a", roughness: 1 }));
+    m.position.copy(g(r.x, r.y, r.sz / 2)); m.receiveShadow = true; scene.add(m);
+  });
+  const leafGeo = new THREE.SphereGeometry(1, 18, 14);
+  const leafMat = new THREE.MeshStandardMaterial({ color: "#2f6b2c", roughness: .85 });
+  const leaves = new THREE.InstancedMesh(leafGeo, leafMat, w.plants.length);
+  const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(.02, .025, .6, 6), new THREE.MeshStandardMaterial({ color: "#5c4420" }), w.plants.length);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
+  w.plants.forEach((p, i) => {
+    const f = p.foliage || { z: .4, rx: .2, ry: .2, rz: .28 };
+    M.compose(g(p.x, p.y, f.z), Q, S.set(f.rx, f.rz, f.ry)); leaves.setMatrixAt(i, M);
+    M.compose(g(p.x, p.y, .3), Q, S.set(1, 1, 1)); stems.setMatrixAt(i, M);
+    const row = ROW_YS.findIndex(y => Math.abs(y - p.y) < .2) + 1;
+    p.fruits.forEach(fr => fruitData.push({ pos: g(fr.x, fr.y, fr.z), r: fr.r, ripe: fr.ripe, row, side: Math.sign(fr.y - p.y) || 1, gx: fr.x }));
+  });
+  leaves.castShadow = true; leaves.receiveShadow = true; scene.add(leaves, stems);
+  const ball = new THREE.SphereGeometry(1, 14, 10);
+  const mk = (list, color) => {
+    const m = new THREE.InstancedMesh(ball, new THREE.MeshStandardMaterial({ roughness: .45 }), Math.max(1, list.length));
+    list.forEach((f, i) => { M.compose(f.pos, Q, S.setScalar(f.r)); m.setMatrixAt(i, M); m.setColorAt(i, color); f.mesh = m; f.idx = i; });
+    m.count = list.length; m.castShadow = true; scene.add(m); return m;
+  };
+  ripeMesh = mk(fruitData.filter(f => f.ripe), COL.ripe);
+  unripeMesh = mk(fruitData.filter(f => !f.ripe), COL.unripe);
+  $("tSim").textContent = w.plants.length ? `Field loaded: ${w.plants.length} plants, ${fruitData.length} tomatoes` : "Field file not found";
+}
+
+// robot
+const robot = new THREE.Group();
+(function buildRobot() {
+  const white = new THREE.MeshStandardMaterial({ color: "#f2f4f1", roughness: .5 });
+  const dark = new THREE.MeshStandardMaterial({ color: "#252a27", roughness: .8 });
+  const blue = new THREE.MeshStandardMaterial({ color: "#2c6e91", emissive: "#2c6e91", emissiveIntensity: .6 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.78, .34, .5), white); body.position.y = .32; body.castShadow = true;
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(.42, .5, .44), white); tower.position.set(-.08, .74, 0); tower.castShadow = true;
+  const band = new THREE.Mesh(new THREE.BoxGeometry(.43, .05, .45), blue); band.position.set(-.08, .6, 0);
+  robot.add(body, tower, band);
+  [[.27, .27], [.27, -.27], [-.27, .27], [-.27, -.27]].forEach(([x, z]) => {
+    const wh = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .1, 20), dark); wh.rotation.x = Math.PI / 2; wh.position.set(x, .13, z); wh.castShadow = true; robot.add(wh);
+  });
+  [.27, -.27].forEach(z => { const cam = new THREE.Mesh(new THREE.BoxGeometry(.08, .06, .03), dark); cam.position.set(.1, .5, z); robot.add(cam); });
+})();
+scene.add(robot);
+// camera beams (left = robot's +y side)
+function beam() {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(.42, .75, 24, 1, true), new THREE.MeshBasicMaterial({ color: "#5fb3e0", transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false }));
+  return m;
+}
+const beamL = beam(), beamR = beam();
+beamL.rotation.x = Math.PI / 2; beamL.position.set(.1, .5, -.62);   // three -z = gazebo +y (left)
+beamR.rotation.x = -Math.PI / 2; beamR.position.set(.1, .5, .62);
+robot.add(beamL, beamR);
+
+// trail and planned route
+const trailGeo = new THREE.BufferGeometry();
+const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: "#2c6e91" }));
+const routeGeo = new THREE.BufferGeometry();
+const routeLine = new THREE.Line(routeGeo, new THREE.LineDashedMaterial({ color: "#2c6e91", dashSize: .15, gapSize: .12, transparent: true, opacity: .45 }));
+scene.add(trail, routeLine);
+
+const pose = { x: -1.5, y: 0, yaw: 0 }, target = { x: -1.5, y: 0, yaw: 0 };
+let scanSides = { left: null, right: null };
+
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas);
+
+const tmp = new THREE.Vector3();
+function markSeen() {
+  for (const side of ["left", "right"]) {
+    const row = scanSides[side];
+    if (!row) continue;
+    const want = side === "left" ? 1 : -1;               // which side of the plant faces the robot
+    const facing = Math.cos(pose.yaw) >= 0 ? want : -want;
+    for (const f of fruitData) {
+      if (f.row !== row || f.side !== -facing || Math.abs(f.gx - pose.x) > .3) continue;
+      const key = f.mesh.uuid + f.idx;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      f.mesh.setColorAt(f.idx, f.ripe ? COL.seenRipe : COL.seenUnripe);
+      f.mesh.instanceColor.needsUpdate = true;
+    }
+  }
+}
+function clearSeen() {
+  seen.clear();
+  fruitData.forEach(f => f.mesh && f.mesh.setColorAt(f.idx, f.ripe ? COL.ripe : COL.unripe));
+  [ripeMesh, unripeMesh].forEach(m => m && m.instanceColor && (m.instanceColor.needsUpdate = true));
+}
+
+function angleLerp(a, b, t) { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * t; }
+function frame() {
+  pose.x += (target.x - pose.x) * .15; pose.y += (target.y - pose.y) * .15; pose.yaw = angleLerp(pose.yaw, target.yaw, .15);
+  robot.position.copy(g(pose.x, pose.y, 0)); robot.rotation.y = pose.yaw;
+  beamL.visible = !!scanSides.left; beamR.visible = !!scanSides.right;
+  markSeen();
+  if (view === "follow") {
+    const back = g(pose.x - Math.cos(pose.yaw) * 2.6, pose.y - Math.sin(pose.yaw) * 2.6, 1.9);
+    camera.position.lerp(back, .06);
+    controls.target.lerp(tmp.copy(g(pose.x + Math.cos(pose.yaw) * 1.2, pose.y + Math.sin(pose.yaw) * 1.2, .35)), .1);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+function setView(v) {
+  view = v;
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+  $("stage").classList.toggle("cam", v === "cam");
+  if (v === "cam") { if (!$("gzcam").src) $("gzcam").src = "/stream/overview.mjpg"; }
+  if (v === "field") { camera.position.set(-4.5, 7.5, 6.5); controls.target.copy(g(3, 0, 0)); }
+}
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+
+/* ---------------- live data ---------------- */
+function setDot(id, state) { $(id).className = state || ""; }
+
+async function pollPose() {
   try {
-    const res = await fetch("/api/scout", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "gazebo", question: $("question").value }) });
-    aiData = await res.json();
-    renderAI(aiData);
-  } catch (e) {
-    $("summary").textContent = "Could not reach the server. Is web/server.py running?";
-    setChip("dAi", "tAi", "", "CAIMEx: error");
-  } finally { aiBusy = false; $("btnAi").disabled = false; }
+    const p = await (await fetch("/api/pose", { cache: "no-store" })).json();
+    target.x = p.x; target.y = p.y; target.yaw = p.yaw;
+    scanSides = p.scan || { left: null, right: null };
+    $("rSpeed").textContent = `${Math.abs(p.v).toFixed(2)} m/s`;
+    $("rPos").textContent = `x ${p.x.toFixed(2)}, y ${p.y.toFixed(2)}`.replace(/-/g, "−");
+    $("rYaw").textContent = `${Math.round(p.yaw * 180 / Math.PI)}°`;
+    if (p.active && !wasActive) clearSeen();
+    if (wasActive && !p.active && p.status === "Scan complete") analyse();
+    wasActive = p.active;
+    $("btnStart").disabled = p.active;
+    $("btnStart").textContent = p.active ? "Scanning…" : "Start scan";
+  } catch (e) { setDot("dSim", "warn"); $("tSim").textContent = "Robot not reachable"; }
+  setTimeout(pollPose, 100);
 }
 
-function renderAI(d) {
-  const a = d.ai.advice, ok = d.ai.status === "ok";
-  setChip("dAi", "tAi", ok ? "ok" : "warn", ok ? "CAIMEx: " + d.ai.served_model : "CAIMEx: offline failsafe");
-  $("urg").textContent = a.harvest_urgency;
-  $("urg").className = "urg " + String(a.harvest_urgency).split(" ")[0];
-  $("prio").textContent = (lang === "en" ? "Pick first: Row " : "Tanga kukohwa: Mutsetse ") + a.priority_row;
-  $("summary").textContent = lang === "en" ? a.summary_en : a.summary_sn;
-  const list = $("actions"); list.innerHTML = "";
-  (lang === "en" ? a.action_items_en : a.action_items_sn).forEach(t => { const li = document.createElement("li"); li.textContent = t; list.appendChild(li); });
-  $("safety").textContent = "Safety: " + a.safety_note;
-  $("kCrates").textContent = a.estimated_crates_20kg;
-  $("aiMeta").textContent = ok ? "Answer checked against the JSON schema before display." : "CAIMEx was unreachable or returned invalid JSON, so a rule-based failsafe answered.";
-  $("json").textContent = JSON.stringify({ command: d.command, telemetry: d.telemetry }, null, 2);
+const TITLES = { "Scan complete": "Scan complete", "Standby": "Robot parked at the field entrance", "Robot reset to start": "Back at the field entrance", "Stopped by operator": "Stopped" };
+async function pollStatus() {
+  try {
+    const s = await (await fetch("/api/gazebo/status", { cache: "no-store" })).json();
+    const t = s.telemetry, m = s.mission;
+    setDot("dSim", t.gazebo_connected ? "ok" : "warn");
+    $("tSim").textContent = t.gazebo_connected ? "Robot connected (Gazebo)" : "Waiting for Gazebo";
+    const locName = { "rtk-sim": "RTK-grade position", "gnss+odometry+imu": "GNSS + odometry", "odometry+imu": "Odometry + IMU", "wheel-odometry": "Wheel odometry" }[t.localisation] || "Position unknown";
+    setDot("dLoc", t.localisation === "rtk-sim" || t.localisation === "gnss+odometry+imu" ? "ok" : "warn"); $("tLoc").textContent = locName;
+    $("mTitle").textContent = m.active ? m.status : (TITLES[m.status] || m.status);
+    $("mSub").textContent = m.active ? `Driving the ${t.route === "full" ? "full field" : "centre aisle"} and counting tomatoes.` : (m.status === "Scan complete" ? "Counts and harvest plan are below." : "Choose a route and start a scan.");
+    $("prog").style.width = s.progress_pct + "%";
+    if (s.route_points && s.route_points.length) {
+      routeGeo.setFromPoints(s.route_points.map(p => g(p[0], p[1], .03))); routeLine.computeLineDistances();
+    }
+    trailGeo.setFromPoints((s.trail.length > 1 ? s.trail : [[pose.x, pose.y], [pose.x, pose.y]]).map(p => g(p[0], p[1], .05)));
+    renderFigures(t);
+  } catch (e) {}
+  setTimeout(pollStatus, 1000);
 }
 
-function renderRows(t) {
+function renderFigures(t) {
   const s = t.summary;
   $("kRipe").textContent = s.total_ripe;
   $("kUnripe").textContent = s.total_unripe;
-  $("kKg").textContent = s.estimated_harvest_kg + " kg";
-  $("kAcc").textContent = s.mean_count_accuracy_pct == null ? "--" : s.mean_count_accuracy_pct + "%";
+  $("kKg").textContent = s.estimated_harvest_kg.toFixed(1);
+  $("kAcc").textContent = s.mean_count_accuracy_pct == null ? "–" : s.mean_count_accuracy_pct + "%";
+  const max = 80;
   $("rows").innerHTML = t.rows.map(r => {
-    const gt = r.ground_truth ? `${r.ground_truth.ripe} / ${r.ground_truth.unripe}` : "-";
-    const acc = r.count_accuracy_pct == null ? "-" : r.count_accuracy_pct + "%";
-    const st = r.scanned ? `seen from ${r.sides_viewed} side${r.sides_viewed === 1 ? "" : "s"}` : "not scanned";
-    return `<tr><td><strong>Row ${r.row}</strong></td><td class="n"><span class="pill p-r">${r.ripe}</span></td>` +
-      `<td class="n"><span class="pill p-u">${r.unripe}</span></td><td class="n"><span class="pill p-q">${r.uncertain}</span></td>` +
-      `<td class="n">${r.harvestable_kg} kg</td><td class="n muted">${gt}</td><td class="n">${acc}</td><td class="muted">${st}</td></tr>`;
+    const gt = r.ground_truth;
+    const pct = v => (100 * v / max).toFixed(1) + "%";
+    const status = r.scanned ? `seen from ${r.sides_viewed} side${r.sides_viewed === 1 ? "" : "s"}` : "not scanned yet";
+    return `<div class="row${r.scanned ? "" : " off"}">
+      <h3>Row ${r.row}<small>${status}</small></h3>
+      <div class="ridge">
+        <div class="track" title="Counted"><div class="r" style="width:${pct(r.ripe)}"></div><div class="u" style="width:${pct(r.unripe)}"></div></div>
+        <div class="track" title="In the field"><div class="r" style="width:${gt ? pct(gt.ripe) : 0}"></div><div class="u" style="width:${gt ? pct(gt.unripe) : 0}"></div></div>
+        <div class="ridge-cap num">${r.ripe} ripe, ${r.unripe} unripe counted${gt ? `; ${gt.ripe} ripe, ${gt.unripe} unripe in the field` : ""}${r.uncertain ? `; ${r.uncertain} unsure` : ""}</div>
+      </div>
+      <div class="acc num"><b>${r.count_accuracy_pct == null ? "–" : r.count_accuracy_pct + "%"}</b><span>accuracy</span></div>
+    </div>`;
   }).join("");
 }
 
-// ---- field map (world x: -2..7.5, y: -2.8..2.8)
-const cv = $("map"), ctx = cv.getContext("2d");
-const W = cv.width, H = cv.height, X0 = -2.0, X1 = 7.6, Y0 = -2.8, Y1 = 2.8;
-const px = x => (x - X0) / (X1 - X0) * W;
-const py = y => H - (y - Y0) / (Y1 - Y0) * H;
-function drawMap(s) {
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#0d1a2b"; ctx.fillRect(0, 0, W, H);
-  s.field.row_ys.forEach((y, i) => {
-    const r = s.telemetry.rows[i];
-    ctx.fillStyle = r && r.scanned ? "#3a2c1c" : "#2a2219";
-    ctx.fillRect(px(-0.1), py(y + 0.28), px(6.1) - px(-0.1), py(y - 0.28) - py(y + 0.28));
-    s.field.plant_x.forEach(x => { ctx.beginPath(); ctx.arc(px(x), py(y), 6, 0, 7); ctx.fillStyle = "#1f6b35"; ctx.fill(); });
-    ctx.fillStyle = "#8a9ab5"; ctx.font = "12px system-ui"; ctx.fillText("Row " + (i + 1), px(6.3), py(y) + 4);
-  });
-  // planned route
-  ctx.setLineDash([5, 5]); ctx.strokeStyle = "#35507a"; ctx.lineWidth = 1.5; ctx.beginPath();
-  s.route_points.forEach((p, i) => i ? ctx.lineTo(px(p[0]), py(p[1])) : ctx.moveTo(px(p[0]), py(p[1])));
-  ctx.stroke(); ctx.setLineDash([]);
-  // travelled path
-  if (s.trail.length > 1) {
-    ctx.strokeStyle = "#2fbf71"; ctx.lineWidth = 2.5; ctx.beginPath();
-    s.trail.forEach((p, i) => i ? ctx.lineTo(px(p[0]), py(p[1])) : ctx.moveTo(px(p[0]), py(p[1])));
-    ctx.stroke();
-  }
-  // robot
-  const p = s.pose;
-  ctx.save(); ctx.translate(px(p.x), py(p.y)); ctx.rotate(-p.yaw);
-  ctx.fillStyle = "rgba(74,163,255,.18)"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 38, -0.5, 0.5); ctx.fill();
-  ctx.fillStyle = "#4aa3ff"; ctx.fillRect(-14, -10, 28, 20);
-  ctx.fillStyle = "#e6edf7"; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(6, -6); ctx.lineTo(6, 6); ctx.fill();
-  ctx.restore();
+/* ---------------- controls ---------------- */
+document.querySelectorAll("[data-route]").forEach(b => b.onclick = () => {
+  route = b.dataset.route;
+  document.querySelectorAll("[data-route]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
+$("btnStart").onclick = async () => {
+  $("btnStart").disabled = true; clearSeen();
+  await fetch("/api/gazebo/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ route }) });
+};
+$("btnStop").onclick = () => fetch("/api/gazebo/stop", { method: "POST" });
+$("btnReset").onclick = async () => { await fetch("/api/gazebo/reset", { method: "POST" }); clearSeen(); };
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang;
+  document.querySelectorAll("[data-lang]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  if (aiData) renderAI(aiData);
+});
+$("askForm").onsubmit = (e) => { e.preventDefault(); analyse(); };
+
+async function analyse() {
+  if (aiBusy) return;
+  aiBusy = true; $("btnAsk").disabled = true;
+  setDot("dAi", "warn"); $("tAi").textContent = "CAIMEx is thinking";
+  $("summary").innerHTML = '<span class="spin"></span>Sending the scan to CAIMEx…';
+  try {
+    const res = await fetch("/api/scout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "gazebo", question: $("q").value }) });
+    aiData = await res.json(); renderAI(aiData);
+  } catch (e) {
+    $("summary").textContent = "The robot's server did not answer. Check that it is running, then ask again.";
+    setDot("dAi", "warn"); $("tAi").textContent = "CAIMEx unreachable";
+  } finally { aiBusy = false; $("btnAsk").disabled = false; }
 }
 
-async function poll() {
-  try {
-    const s = await (await fetch("/api/gazebo/status")).json();
-    lastSnap = s;
-    const m = s.mission, p = s.pose, t = s.telemetry;
-    setChip("dGz", "tGz", t.gazebo_connected ? "ok" : "warn", t.gazebo_connected ? "Gazebo: live" : "Gazebo: waiting for /odom");
-    setChip("dHd", "tHd", ["rtk-sim", "gnss+odometry+imu"].includes(t.localisation) ? "ok" : "warn", "Localisation: " + ({"rtk-sim": "RTK-grade (simulator)", "gnss+odometry+imu": "GNSS + odometry + IMU", "odometry+imu": "odometry + IMU", "wheel-odometry": "wheel odometry"}[t.localisation] || "--"));
-    $("mStatus").textContent = m.status;
-    $("legTxt").textContent = m.active ? s.progress_pct.toFixed(0) + "% of route" : m.status;
-    $("prog").style.width = s.progress_pct + "%";
-    $("tPos").textContent = `x ${p.x.toFixed(2)} m   y ${p.y.toFixed(2)} m`;
-    $("tYaw").textContent = `heading ${(p.yaw * 180 / Math.PI).toFixed(0)}°`;
-    $("tVel").textContent = `speed ${p.v.toFixed(2)} m/s`;
-    renderRows(t);
-    drawMap(s);
-    if (wasActive && !m.active && m.status === "Scan complete") analyse();
-    wasActive = m.active;
-  } catch (e) {
-    setChip("dGz", "tGz", "", "Server offline");
-  }
+function renderAI(d) {
+  const a = d.ai.advice, ok = d.ai.status === "ok", none = !d.telemetry.summary.rows_scanned;
+  setDot("dAi", ok ? "ok" : "warn"); $("tAi").textContent = ok ? `CAIMEx (${d.ai.served_model})` : "Backup answer (CAIMEx offline)";
+  $("prio").textContent = none ? (lang === "en" ? "No rows scanned yet" : "Hapana mutsetse wakaongororwa")
+    : (lang === "en" ? `Pick row ${a.priority_row} first` : `Tanga kukohwa mutsetse ${a.priority_row}`);
+  $("urg").hidden = false; $("urg").textContent = a.harvest_urgency; $("urg").className = "urg " + String(a.harvest_urgency).split(" ")[0];
+  $("summary").textContent = lang === "en" ? a.summary_en : a.summary_sn;
+  const ol = $("actions"); ol.innerHTML = "";
+  (lang === "en" ? a.action_items_en : a.action_items_sn).forEach(t => { const li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
+  $("safety").hidden = false; $("safety").textContent = a.safety_note;
+  $("kCrates").textContent = a.estimated_crates_20kg;
+  $("aiMeta").textContent = ok ? "Answered live by CAIMEx and checked against the expected format." : "CAIMEx could not be reached, so a rule-based backup answered from the same counts.";
+  $("json").textContent = JSON.stringify({ command: d.command, telemetry: d.telemetry }, null, 2);
 }
-setInterval(poll, 500);
-poll();
+
+await buildField();
+resize();
+frame();
+pollPose();
+pollStatus();
 </script>
 </body>
 </html>

@@ -1,0 +1,103 @@
+{
+  "command": {
+    "action": "scout",
+    "route": "full",
+    "mode": "gazebo-live"
+  },
+  "telemetry": {
+    "status": "ok",
+    "robot_id": "AERIONIX-AGRO-01",
+    "source": "gazebo-live",
+    "route": "full",
+    "gazebo_connected": true,
+    "localisation": "rtk-sim",
+    "timestamp": "2026-12-05T02:22:58.344653+00:00",
+    "summary": {
+      "rows_scanned": 2,
+      "total_ripe": 35,
+      "total_unripe": 36,
+      "total_uncertain": 4,
+      "estimated_harvest_kg": 4.55,
+      "mean_count_accuracy_pct": 50.6
+    },
+    "rows": [
+      {
+        "row": 1,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 2,
+        "scanned": true,
+        "camera_passes": 0,
+        "sides_viewed": 1,
+        "ripe": 18,
+        "unripe": 17,
+        "uncertain": 2,
+        "total_detected": 37,
+        "harvestable_kg": 2.34,
+        "ground_truth": {
+          "ripe": 24,
+          "unripe": 41
+        },
+        "count_accuracy_pct": 53.8
+      },
+      {
+        "row": 3,
+        "scanned": true,
+        "camera_passes": 0,
+        "sides_viewed": 1,
+        "ripe": 17,
+        "unripe": 19,
+        "uncertain": 2,
+        "total_detected": 38,
+        "harvestable_kg": 2.21,
+        "ground_truth": {
+          "ripe": 29,
+          "unripe": 47
+        },
+        "count_accuracy_pct": 47.4
+      },
+      {
+        "row": 4,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      }
+    ]
+  },
+  "ai": {
+    "status": "fallback",
+    "error": "HTTP Error 401: Unauthorized",
+    "served_model": "local-failsafe",
+    "advice": {
+      "priority_row": 2,
+      "harvest_urgency": "Immediate",
+      "estimated_crates_20kg": 0.23,
+      "summary_en": "Row 2 has the highest ripe tomato count (18 fruits) and should be harvested first.",
+      "summary_sn": "Mutsetse 2 une madomasi akatsvuka akawanda (18) uye unofanira kukohwewa kutanga.",
+      "action_items_en": [
+        "Harvest Row 2 first",
+        "Sort ripe fruit into ventilated crates",
+        "Inspect occluded clusters manually"
+      ],
+      "action_items_sn": [
+        "Tanga kukohwa Mutsetse 2",
+        "Ronga madomasi akatsvuka mumagaba ane mhepo",
+        "Tarisa madomasi akavharwa nemashizha nemaoko"
+      ],
+      "safety_note": "Verify occluded clusters manually where camera uncertainty is elevated."
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "command": {
+    "action": "scout",
+    "route": "full",
+    "mode": "gazebo-live"
+  },
+  "telemetry": {
+    "status": "ok",
+    "robot_id": "AERIONIX-AGRO-01",
+    "source": "gazebo-live",
+    "route": "full",
+    "gazebo_connected": true,
+    "localisation": "rtk-sim",
+    "timestamp": "2026-12-05T02:59:53.268087+00:00",
+    "summary": {
+      "rows_scanned": 0,
+      "total_ripe": 0,
+      "total_unripe": 0,
+      "total_uncertain": 0,
+      "estimated_harvest_kg": 0.0,
+      "mean_count_accuracy_pct": null
+    },
+    "rows": [
+      {
+        "row": 1,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 2,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 3,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      },
+      {
+        "row": 4,
+        "scanned": false,
+        "camera_passes": 0,
+        "sides_viewed": 0,
+        "ripe": 0,
+        "unripe": 0,
+        "uncertain": 0,
+        "total_detected": 0,
+        "harvestable_kg": 0.0
+      }
+    ]
+  },
+  "ai": {
+    "status": "fallback",
+    "error": "HTTP Error 401: Unauthorized",
+    "served_model": "local-failsafe",
+    "advice": {
+      "priority_row": 1,
+      "harvest_urgency": "Immediate",
+      "estimated_crates_20kg": 0.0,
+      "summary_en": "Row 1 has the highest ripe tomato count (0 fruits) and should be harvested first.",
+      "summary_sn": "Mutsetse 1 une madomasi akatsvuka akawanda (0) uye unofanira kukohwewa kutanga.",
+      "action_items_en": [
+        "Harvest Row 1 first",
+        "Sort ripe fruit into ventilated crates",
+        "Inspect occluded clusters manually"
+      ],
+      "action_items_sn": [
+        "Tanga kukohwa Mutsetse 1",
+        "Ronga madomasi akatsvuka mumagaba ane mhepo",
+        "Tarisa madomasi akavharwa nemashizha nemaoko"
+      ],
+      "safety_note": "Verify occluded clusters manually where camera uncertainty is elevated."
+    }
+  }
+}

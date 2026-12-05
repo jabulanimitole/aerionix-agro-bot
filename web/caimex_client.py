@@ -11,7 +11,7 @@ def load_env(filepath=os.path.join(os.path.dirname(os.path.dirname(os.path.abspa
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
-                os.environ.setdefault(k.strip(), v.strip())
+                os.environ[k.strip()] = v.strip()
 
 load_env()
 
@@ -99,6 +99,22 @@ def analyze_telemetry(telemetry: dict, farmer_question: str = "") -> dict:
     except Exception as exc:
         # Safe deterministic fallback so the demo never crashes
         rows = [r for r in telemetry.get("rows", []) if r.get("scanned", True)]
+        if not rows:
+            return {
+                "status": "fallback",
+                "error": str(exc),
+                "served_model": "local-failsafe",
+                "advice": {
+                    "priority_row": 0,
+                    "harvest_urgency": "Monitor",
+                    "estimated_crates_20kg": 0,
+                    "summary_en": "No rows have been scanned yet, so there is nothing to harvest on this data. Run a scan first.",
+                    "summary_sn": "Hapana mutsetse wakaongororwa parizvino. Tanga waita ongororo neRobhoti.",
+                    "action_items_en": ["Start an autonomous scan", "Wait for 'Scan complete'", "Analyse again"],
+                    "action_items_sn": ["Tanga ongororo yeRobhoti", "Mirira kusvika yapera", "Ongorora zvakare"],
+                    "safety_note": "No harvest decision should be made without scan data.",
+                },
+            }
         best = max(rows, key=lambda r: r.get("ripe", 0)) if rows else {"row": 1, "ripe": 0}
         total_kg = telemetry.get("summary", {}).get("estimated_harvest_kg", 0.0)
         return {
